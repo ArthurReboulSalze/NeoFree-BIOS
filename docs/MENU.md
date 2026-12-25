@@ -2,7 +2,7 @@
 
 ## Opening it
 
-The menu opens while the machine starts, during the opening (about four seconds), when you:
+The menu opens while the machine starts, during the opening (about five seconds), when you:
 
 - hold **Start and Up** of player 1, or
 - press the **test switch** inside the cabinet, or
@@ -10,7 +10,7 @@ The menu opens while the machine starts, during the opening (about four seconds)
 
 It cannot be opened during a game yet.
 
-The opening can be cut short: A, B, C, D or Start goes straight to the logo.
+A, B, C, D or Start takes the opening straight to the finished logo.
 
 ## Moving around
 
@@ -27,7 +27,8 @@ It shows the game in the slot, its number, the kind of board, and the region and
 ![Region and mode](pictures/region.png)
 
 - **Region:** Japan, USA or Europe. Many games change their language, title or content with it. The default is Europe.
-- **Mode:** arcade or home. Some games offer more options in home mode. Coins are still needed, because the board is still an arcade one.
+- **Mode:** Arcade or Home. In Home mode there is no coin: press Start, for one player or two. Some games offer more options in it, and it skips the
+  instructions some games show before a play. Eight games refuse it on an arcade board: see [Compatibility](COMPATIBILITY.md).
 
 The choice is kept for every game.
 
@@ -60,4 +61,4 @@ A game that has no settings for the chosen region does not show this line. The J
 
 ![About](pictures/about.png)
 
-The version, and what is kept on the board. **C** forgets every choice made in the menu.
+What the ROM is, and what is kept on the board. The « v0.1 » on these screens is the menu's own number; the ROM of this page is version 0.2. **C** forgets every choice made in the menu.

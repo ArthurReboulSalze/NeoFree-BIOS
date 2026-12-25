@@ -15,16 +15,17 @@ side that writes the code never opens them.
 ## What is ours
 
 - **The code**, for the main processor and for the sound processor.
-- **The letters, the logo and the opening**, drawn for this project.
+- **The letters, the logo, the openings and the tunes**, made for this project.
 - **The tables games look up** (angles, distances, random numbers and so on). No original value was copied or compared:
   ours come from formulas and a program of our own. This is why some games play well without being identical, frame for frame, to what they do with the original.
 
 ## How it is tested
 
-- 539 automatic tests for this version: 533 pass, 6 are skipped, none fails.
+- 855 automatic tests for this version: 747 pass, none fails, 108 are skipped. Nearly all of the skipped ones compare the same games in a second way, and are run on request.
 - Each game is started in MAME with the original system ROM and with this one, and what the game does is compared. See
   [Compatibility](COMPATIBILITY.md).
-- Each stage of the work was reviewed by an agent that had not taken part in it.
+- Each stage of the work was reviewed by an agent that had not taken part in it. The latest changes, Home mode among them, still wait for that review.
+- All of it happens in one emulator. What a real board would say, nobody knows yet.
 
 ## Who
 
