@@ -1,0 +1,83 @@
+name: Report a game
+description: A game that does not start, stops, or does something it does not do with the original system ROM
+title: "[Game] "
+labels: ["game"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. **Please attach no game, no original BIOS and no link to one**: such a report has to be deleted.
+        A picture or a short film of the screen is welcome.
+  - type: input
+    id: game
+    attributes:
+      label: Game, and its set name
+      description: The set name is the name of the game's file in your emulator.
+      placeholder: Metal Slug, mslug
+    validations:
+      required: true
+  - type: input
+    id: rom
+    attributes:
+      label: Version of NeoFree BIOS
+      description: It is on the menu's main screen, and in the name of the zip.
+      placeholder: "0.3"
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Emulator and its version, or the real machine
+      placeholder: MAME 0.289 on Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Arcade
+        - Home
+        - I do not know
+    validations:
+      required: true
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region
+      options:
+        - Europe (the default)
+        - USA
+        - Japan
+        - I do not know
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: How long it takes to get there
+      description: From the moment the machine starts, or from Start. And how often - every time, or once.
+      placeholder: About 40 seconds after Start, each time I am hit
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to get there
+      description: Coins, players, what you press. The shorter the way, the sooner it is found.
+  - type: dropdown
+    id: original
+    attributes:
+      label: Does the same thing happen with the original system ROM?
+      options:
+        - "No"
+        - "Yes"
+        - Not tried
+    validations:
+      required: true

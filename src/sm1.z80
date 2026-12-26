@@ -1,0 +1,92 @@
+; sm1.z80 - the board's Z80 program (spec/features/01 §5, spec/v3/21 rule 1), in $0000-$1FFF of sm1.sm1 (tools/build.py puts the menu's
+; routine at $2000, or a RET). The test cartridge's M1 ROM holds the same file. MIT licence, see ../LICENSE.
+;
+; At reset: its stack, interrupt mode 1, NMIs on, and a wait. Each command of the 68000 comes as an NMI [W-022, W-024]:
+;   $01  prepare for the ROM switch [W-024]: silence (the menu's command $20), reply $01, then wait in a loop in RAM
+;   $03  restart from address 0 [W-024]
+;   $20-$3F  the menu's commands: CALL $2000 with A = the command, then reply the command OR $80
+;   any other: ignored, no reply
+; Z80 RAM: $F800-$FBFF is the menu routine's, $FC00-$FFFF ours (the stack, and W-024's loop at $FFFD).
+
+CMD_PORT        equ $00                 ; read: the 68000's command, and the NMI acknowledged; write: that latch cleared [W-023]
+REPLY_PORT      equ $0C                 ; write: the reply the 68000 reads in REG_SOUND [W-023, W-024]
+NMI_ON          equ $08                 ; write: NMIs enabled [W-023]
+MENU_ROUTINE    equ $2000               ; the menu's sound routine (spec/features/01 §5)
+MENU_FIRST      equ $20                 ; its commands: $20-$3F; $20 = silence
+MENU_LAST       equ $3F
+CMD_PREPARE     equ $01
+CMD_RESTART     equ $03
+STACK           equ $FFF0
+RAM_LOOP        equ $FFFD               ; W-024's wait in RAM: JP $FFFD
+JP_OPCODE       equ $C3
+
+        org     $0000
+reset:  di
+        ld      sp,STACK
+        im      1
+        out     (NMI_ON),a
+.idle:  jr      .idle
+
+        org     $0038                   ; interrupt mode 1: a sound-chip timer interrupt is let go, and interrupts stay off after it: a timer a
+irq:    reti                            ; game's driver left running (nam1975) would call us again at once, and the reply $01 would never go
+
+        org     $0066                   ; the NMI: a command from the 68000
+nmi:    push    af
+        push    bc
+        push    de
+        push    hl
+        push    ix
+        push    iy
+        in      a,(CMD_PORT)
+        cp      CMD_PREPARE
+        jr      z,prepare
+        cp      CMD_RESTART
+        jr      z,restart
+        cp      MENU_FIRST
+        jr      c,.done
+        cp      MENU_LAST+1
+        jr      nc,.done
+        push    af
+        call    MENU_ROUTINE            ; it may change AF, BC, DE, HL, IX, IY: all are saved here
+        pop     af
+        or      $80
+        out     (REPLY_PORT),a
+.done:  pop     iy
+        pop     ix
+        pop     hl
+        pop     de
+        pop     bc
+        pop     af
+        retn
+
+; prepare - command $01 [W-024]: stop every sound, clear both latches, leave the NMI, and wait in RAM, the reply $01 sent, while the
+; 68000 swaps the ROMs.
+prepare:
+        xor     a
+        out     (REPLY_PORT),a          ; the old reply cleared first: the 68000 waits to see it gone, then $01 (v3/21 rule 2), and the
+        ld      a,MENU_FIRST            ; menu's « silence » (a RET while there is no menu routine) keeps it gone long enough to be seen
+        call    MENU_ROUTINE
+        di
+        xor     a
+        out     (CMD_PORT),a
+        ld      sp,$FFFC
+        ld      hl,stay_in_ram
+        push    hl
+        retn
+stay_in_ram:
+        ld      a,JP_OPCODE
+        ld      (RAM_LOOP),a
+        ld      hl,RAM_LOOP
+        ld      (RAM_LOOP+1),hl
+        ei
+        ld      a,CMD_PREPARE
+        out     (REPLY_PORT),a
+        jp      RAM_LOOP
+
+; restart - command $03 [W-024]: leave the NMI to address 0.
+restart:
+        di
+        ld      sp,$FFFF
+        ld      hl,0
+        push    hl
+        retn

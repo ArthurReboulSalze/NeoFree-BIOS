@@ -1,0 +1,105 @@
+; sound.z80 - the menu's sound routine (spec/features/01 §5, 04 « Sound »), at $2000 of the board's Z80 program. MIT licence, see ../../LICENSE.
+;
+; Called inside the NMI with A = the command, $20 to $3F; the caller has saved the registers and sends the reply. It returns within a millisecond:
+; at most about 45 register writes of 20 microseconds. Its only RAM besides the stack is the player's (jingle.z80).
+;   $20  silence      $21 to $23  the square waves 1 to 3      $24, $25, $26  the FM tone: left, right, both
+;   $29 to $2F, $30 to $3E  the opening's music (jingle.z80)      others: nothing
+; The 68000 sends $20 before each tone: a tone only adds what it needs.
+;
+; Where the facts come from: the ports, [W-023]; the registers and their fields, the chip's datasheet [D-004]; what it leaves out, the manual of
+; its family [D-005], as the answer to Q-043 gives it: the waits, the channels of register $28 (this chip has 1, 2, 5 and 6), the order of the
+; operators ($3D, $4D... are the fourth's), connection 7 (four operators side by side) and the two formulas of the notes.
+
+ADDRESS_A       equ $04                 ; the sound chip: a register number, then its value [W-023]; the first half
+DATA_A          equ $05
+ADDRESS_B       equ $06                 ; and the second
+DATA_B          equ $07
+TABLE_END       equ $FF
+
+        org     $2000
+        cp      JINGLE_NEXT
+        jp      nc,jingle_command
+        sub     $20
+        cp      COMMANDS
+        ret     nc
+        add     a,a
+        ld      e,a
+        ld      d,0
+        ld      hl,tables
+        add     hl,de
+        ld      e,(hl)
+        inc     hl
+        ld      d,(hl)
+        ex      de,hl
+        cp      0
+        jr      nz,write_a
+        ld      a,$00                   ; silence: the six sample channels are in the second half
+        out     (ADDRESS_B),a
+        nop
+        nop
+        ld      a,$BF
+        out     (DATA_B),a
+        nop                             ; the same time as between two pairs of write_a
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+
+; write_a - the pairs (register, value) of the table HL to the first half. The chip wants 17 of its cycles after a register number and 83 after a
+; value at the most [D-005]: 9 and 42 of the Z80's. The loop leaves 28 and 60.
+write_a:
+        ld      a,(hl)
+        cp      TABLE_END
+        ret     z
+        out     (ADDRESS_A),a
+        inc     hl
+        ld      a,(hl)
+        nop
+        out     (DATA_A),a
+        inc     hl
+        nop
+        nop
+        nop
+        jr      write_a
+
+COMMANDS        equ 7
+tables: dw      silence,square_1,square_2,square_3,fm_left,fm_right,fm_both
+
+silence:
+        db      $07,$3F,$08,$00,$09,$00,$0A,$00         ; the square waves: off, their levels 0
+        db      $28,$01,$28,$02,$28,$05,$28,$06         ; the four FM channels: keys off
+        db      $10,$01,$10,$00                         ; the long sample channel: reset
+        db      TABLE_END
+
+; A square wave of 8 MHz / (64 x period) [D-005]: about 440, 553 and 658 Hz.
+square_1:
+        db      $00,284&$FF,$01,284>>8,$08,$0C,$07,$3E
+        db      TABLE_END
+square_2:
+        db      $02,226,$03,0,$09,$0C,$07,$3D
+        db      TABLE_END
+square_3:
+        db      $04,190,$05,0,$0A,$0C,$07,$3B
+        db      TABLE_END
+
+; An FM tone of 440 Hz on the first channel: the fourth operator alone, a sine. Register $B5: bit 7 the left side, bit 6 the right.
+fm      macro
+        db      $B1,$07,$B5,\1                          ; the four operators side by side, no feedback; the side
+        db      $3D,$01,$4D,$0C,$5D,$1F,$6D,$00         ; the operator: the note itself, its level, a short attack,
+        db      $7D,$00,$8D,$0F,$9D,$00                 ; held as long as the key, a short release
+        db      $A5,$24,$A1,$0E                         ; block 4, number $40E = 144 x 440 x 2^20 / 8 MHz / 2^3 [D-005]
+        db      $28,$81                                 ; its key on
+        db      TABLE_END
+        endm
+fm_left:
+        fm      $80
+fm_right:
+        fm      $40
+fm_both:
+        fm      $C0
+
+        include "jingle.z80"
+        include "jingle_data.z80"

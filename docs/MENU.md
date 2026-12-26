@@ -29,6 +29,7 @@ It shows the game in the slot, its number, the kind of board, and the region and
 - **Region:** Japan, USA or Europe. Many games change their language, title or content with it. The default is Europe.
 - **Mode:** Arcade or Home. In Home mode there is no coin: press Start, for one player or two. Some games offer more options in it, and it skips the
   instructions some games show before a play. Eight games refuse it on an arcade board: see [Compatibility](COMPATIBILITY.md).
+  If the program that runs the ROM holds Home mode itself, the screen says so and the mode cannot be changed here.
 
 The choice is kept for every game.
 
@@ -49,7 +50,7 @@ A game that has no settings for the chosen region does not show this line. The J
 |---|---|
 | **Colours** | the 32 levels of red, green, blue and white, then one plain colour at a time: a missing colour line shows as a jump |
 | **Crosshatch** | a grid over the whole picture, to set a monitor's size and position; **A** shows dots |
-| **Inputs and switches** | every button, coin and switch, live, with a count of the last button's presses to find a worn one; hold **B** two seconds to leave |
+| **Inputs and switches** | every button, coin and switch, live, with a count of the last button's presses to find a worn one; Select is shown in Home mode; hold **B** two seconds to leave |
 | **Sound** | the three square waves, and a tone on the left, on the right and on both |
 
 | | |
@@ -61,4 +62,4 @@ A game that has no settings for the chosen region does not show this line. The J
 
 ![About](pictures/about.png)
 
-What the ROM is, and what is kept on the board. The « v0.1 » on these screens is the menu's own number; the ROM of this page is version 0.2. **C** forgets every choice made in the menu.
+What the ROM is, and what is kept on the board. The number on this screen and on the main one is the version of the ROM. **C** forgets every choice made in the menu.

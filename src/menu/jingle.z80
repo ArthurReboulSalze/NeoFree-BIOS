@@ -1,0 +1,125 @@
+; jingle.z80 - the opening's music (spec/features/06 §3), played by the menu's sound routine. MIT licence, see ../../LICENSE.
+;
+; The 68000 gives the time: one command in each frame of the opening, so the music keeps to the picture, with no timer and no interrupt.
+;   $30, $31...  the first frame of the tune 0, 1...      $29  the next frame      $2A  a press: every note released, a short fade
+;   $2B  silence at once      $2C to $2F, after it  the FM voices 1, 2, 5, 6 emptied      After the last note, after $2A and after $2B, $29 does nothing.
+; $2B to $2F write every register a score can write (make_jingle.py): what a game's sound program finds does not depend on the tune.
+;
+; tunes (jingle_data.z80, made by make_jingle.py from the scores in tunes/): the address of each of the TUNES tunes. A tune, for each frame where
+; something happens: .b the frames since the one before (the first:
+; its number + 1), then runs of pairs (register, value) in the order they are to be written, each .b their number, bit 7 set for the second
+; half of the chip, and a .b 0; a .b 0 in place of the frames ends it all. The time a frame takes: 79 cycles a pair, 65 a run, 330 more; the
+; tool keeps it under 4,000, one millisecond (spec/features/01 §5).
+
+JINGLE_NEXT     equ $29
+JINGLE_FADE     equ $2A
+JINGLE_FIRST    equ $30
+J_AT            equ $F800               ; .w the next frame of the tune
+J_WAIT          equ $F802               ; .b the frames before it, 0 = over
+
+jingle_command:
+        jr      z,.next
+        cp      JINGLE_FADE
+        jr      z,.fade
+        cp      JINGLE_FIRST
+        jr      nc,.start
+        ld      hl,0                            ; $2B to $2F
+        ld      (J_AT),hl
+        sub     JINGLE_FADE+1
+        add     a,a
+        ld      e,a
+        ld      d,0
+        ld      hl,stops
+        add     hl,de
+        ld      e,(hl)
+        inc     hl
+        ld      d,(hl)
+        ex      de,hl
+        jr      .release
+.fade:  ld      hl,fade_notes
+.release:
+        xor     a
+        ld      (J_WAIT),a
+        jr      write_runs
+
+.start: sub     JINGLE_FIRST
+        cp      TUNES
+        ret     nc
+        add     a,a
+        ld      e,a
+        ld      d,0
+        ld      hl,tunes
+        add     hl,de
+        ld      e,(hl)
+        inc     hl
+        ld      d,(hl)
+        ex      de,hl
+        ld      a,(hl)
+        ld      (J_WAIT),a
+        ld      (J_AT),hl
+.next:  ld      a,(J_WAIT)
+        or      a
+        ret     z
+        dec     a
+        ld      (J_WAIT),a
+        ret     nz
+        ld      hl,(J_AT)
+        inc     hl
+        call    write_runs
+        ld      (J_AT),hl
+        ld      a,(hl)
+        ld      (J_WAIT),a
+        ret
+
+; write_runs - the runs at HL, to the .b 0 that ends them      out: HL after it
+; The waits: as write_a. 29 cycles from a register number to its value, 50 from the value to the next number.
+write_runs:
+        ld      a,(hl)
+        inc     hl
+        or      a
+        ret     z
+        ld      b,a
+        ld      c,ADDRESS_A
+        jp      p,.pair
+        res     7,b
+        ld      c,ADDRESS_B
+.pair:  ld      a,(hl)
+        out     (c),a
+        inc     hl
+        inc     c
+        ld      a,(hl)
+        out     (c),a
+        inc     hl
+        dec     c
+        nop
+        nop
+        djnz    .pair
+        jr      write_runs
+
+release macro                                   ; the sixteen operators' release rate: \1
+        db      $81,\1,$85,\1,$89,\1,$8D,\1,$82,\1,$86,\1,$8A,\1,$8E,\1
+        db      $88,$81,\1,$85,\1,$89,\1,$8D,\1,$82,\1,$86,\1,$8A,\1,$8E,\1,0
+        endm
+fade_notes:
+        db      17,$28,$01,$28,$02,$28,$05,$28,$06,$07,$3F,$08,$00,$09,$00,$0A,$00,$22,$00     ; the keys, the square waves, the slow oscillator off
+        release $F9
+stop_notes:
+        db      27,$28,$01,$28,$02,$28,$05,$28,$06,$07,$3F,$08,$00,$09,$00,$0A,$00,$22,$00
+        db      $00,$00,$01,$00,$02,$00,$03,$00,$04,$00,$05,$00,$06,$00,$0B,$00,$0C,$00,$0D,$00
+        release $FF
+
+empty   macro                                   ; \1 the half's bit, then the voice's $30, $40... $90, $A0, $B0: no level, both sides, the rest 0
+        db      \1|32
+        db      \3,$7F,\3+4,$7F,\3+8,$7F,\3+12,$7F,\2,0,\2+4,0,\2+8,0,\2+12,0,\4,0,\4+4,0,\4+8,0,\4+12,0,\5,0,\5+4,0,\5+8,0,\5+12,0
+        db      \6,0,\6+4,0,\6+8,0,\6+12,0,\7,$FF,\7+4,$FF,\7+8,$FF,\7+12,$FF,\8,0,\8+4,0,\8+8,0,\8+12,0
+        db      \9+4,0,\9,0,\9+16,0,\9+20,$C0,0
+        endm
+voice_1:
+        empty   0,$31,$41,$51,$61,$71,$81,$91,$A1
+voice_2:
+        empty   0,$32,$42,$52,$62,$72,$82,$92,$A2
+voice_5:
+        empty   $80,$31,$41,$51,$61,$71,$81,$91,$A1
+voice_6:
+        empty   $80,$32,$42,$52,$62,$72,$82,$92,$A2
+stops:  dw      stop_notes,voice_1,voice_2,voice_5,voice_6

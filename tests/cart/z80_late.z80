@@ -1,0 +1,42 @@
+; z80_late.z80 - a sound program for the core's tests only (tests/test_s7_services.py, LateReply), the test cartridge's M1 in place of our
+; board program: it answers $01 about a frame and a half late (a game's program that is slow to reply, v3/21 rule 8), and restarts on $03.
+; MIT licence, see ../../LICENSE.
+
+DELAY   equ     3850                    ; 26 T-states a turn at 4 MHz: about 100,000 T-states, 1.5 frames
+
+        org     $0000
+reset:  di
+        ld      sp,$FFF0
+        out     ($08),a
+.idle:  jr      .idle
+
+        org     $0066
+nmi:    push    af
+        push    bc
+        in      a,($00)
+        cp      $01
+        jr      z,prepare
+        cp      $03
+        jr      z,restart
+        pop     bc
+        pop     af
+        retn
+prepare:
+        xor     a
+        out     ($0C),a
+        ld      bc,DELAY
+.delay: dec     bc
+        ld      a,b
+        or      c
+        jr      nz,.delay
+        ld      a,$01
+        out     ($0C),a
+        pop     bc
+        pop     af
+        retn
+restart:
+        di
+        ld      sp,$FFFF
+        ld      hl,0
+        push    hl
+        retn

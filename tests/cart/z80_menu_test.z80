@@ -1,0 +1,7 @@
+; z80_menu_test.z80 - a menu routine for the core's tests only (tests/test_contract_core.py, BoardZ80), placed at $2000 of the board's Z80
+; program in place of the features' routine: it writes A XOR $FF to port $0C, so that the Z80 log shows each call and its A. MIT licence.
+
+        org     $2000
+        xor     $FF
+        out     ($0C),a
+        ret

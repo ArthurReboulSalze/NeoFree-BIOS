@@ -1,0 +1,20 @@
+; The ten moods of colour of the opening (spec/features/06 §5), chosen by the owner on 24 December 2026, from mock-ups drawn by Claude
+; for this project. One is drawn at each start; the first is that of a machine that kept nothing and has no clock. MIT licence, see ../../../LICENSE.
+;
+; A mood names four colours, eight bits a component: ground, letters, sun, reflection. Every other shade lies between the ground and the colour of its part, or
+; between the sun or the reflection and its light, and keeps the place it has in the first mood. The light: 60 % of the way from the sun, or from the reflection, to
+; the letters' colour; with « light ground », to the ground's. The lines of light of « Horizon » are pale blue in Blue, as they were drawn; in every other
+; mood they take the letters' colour. font/opening_moods.py works them out, font/make_opening.py puts them in the ROM. The menu keeps its own
+; colours.
+;
+; name            ground letters sun    reflection
+Blue              070C18 FFFFFF  2F86FF 1450DC
+Leaf              0A1008 FFFFFF  7CBF3A 4A8A22
+Black and white   000000 FFFFFF  FFFFFF 8C8C8C
+Neon              0C0418 FFFFFF  FF3D9A 18C8E8
+Ink               F0E8DC 181820  D82820 B01C1C   light ground
+Gold              0C0804 F8ECD0  E8AC30 A86C14
+Pocket            A4BC3C 183818  2C5C2C 4C7C34   light ground
+Coral             06242A FFE4CC  FF6C50 1C988C
+Blueprint         1440A8 FFFFFF  FFFFFF 88B4FF
+Poster            F4C430 181410  E03424 181410   light ground

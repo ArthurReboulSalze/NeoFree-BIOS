@@ -1,35 +1,39 @@
 # Compatibility
 
-135 games were tried in MAME 0.289. The Arcade mode results are those of this version, on 25 December 2026.
+135 games were tried in MAME 0.289, on NeoFree BIOS and on the original system ROM. The Arcade mode results are those of this version, on 26 December 2026.
 
 ## Arcade mode
 
 | Result | Games | What it means |
 |---|---|---|
-| **same** | 65 | the game asks the same things, within a tenth of a second, as with the original system ROM |
-| **plays** | 67 | the same course, but not identical: these games read tables that are our own (see [How it was made](HOW_IT_WAS_MADE.md)). Each one was seen in play, on an earlier version |
-| **Home mode only** | 1 | Crossed Swords takes the coin and the Start, then goes back to its title. It depends on something inside the original ROM that we do not reproduce. In Home mode it plays |
-| **not tried** | 2 | the game did not start in MAME even with the original system ROM |
+| **same** | 68 | the game asks the same things, within a tenth of a second, as with the original system ROM, over the first nine seconds or so of its demo and play |
+| **plays** | 67 | the same calls at the same moments, but the picture is not compared: these games read tables that are our own (see [How it was made](HOW_IT_WAS_MADE.md)). A fight or a ball may take another course than with the original |
 
 ## Home mode
 
-On an arcade board, with no coin: 133 games were started twice each, on this version or the one just before it.
-
-- **Eight games refuse it** with a red warning of their own, because the board is an arcade one and a ROM cannot change that: Matrimelee, Metal Slug 4, Metal Slug 5, Nightmare in the Dark, Rage of the Dragons, Sengoku 3, The King of Fighters 2000 and Zupapa!. They play in Arcade mode.
-- The others start with the Start button alone. In The Irritating Maze, only player 1 could be tried.
+- **On an arcade board**, with no coin: 133 games were started twice each, and compared with the original home console.
+  **Eight games refuse it** with a red warning of their own, because the board is an arcade one and a ROM cannot change that: Matrimelee, Metal Slug 4,
+  Metal Slug 5, Nightmare in the Dark, Rage of the Dragons, Sengoku 3, The King of Fighters 2000 and Zupapa!. They play in Arcade mode. An emulator can lift this:
+  [how](INSTALLING.md#for-those-who-write-an-emulator).
+- **On MAME's home console**, NeoFree BIOS in place of the console's own ROM: the 134 games of its list we could try start, the eight above included.
 
 ## Good to know
 
-- **The Irritating Maze**: its trackball and its button A do not answer as they should yet.
+- **Crossed Swords and 2020 Super Baseball** play since this version. Before it, Crossed Swords did not start a play in Arcade mode; 2020 Super Baseball stopped at a pitch, or
+  left the match when a pitch hit the batter. **Baseball Stars 2** stopped at a pitch too.
+- **The Irritating Maze**: its trackball works since this version. In MAME it needs [one more file](INSTALLING.md#two-special-cases).
 - **26 games start twice, the first time only.** They write their settings, then restart the machine by themselves; they do it with the original system ROM too.
   You then see the opening twice.
-- **Coming from version 0.1**: the games on your board may start once more as if it were their first time. The menu's own choices are kept.
+- **The memory card**: 75 games asked for it in their first two minutes. Six were followed all the way, saving and finding their save again, on ours and on the original.
 
 ## What was checked, and what was not
 
-- In Arcade mode, each game was started twice, given two coins and Start, and compared with the original system ROM over the first nine seconds or so of its demo and play.
-- Every game was also left alone, on a slightly earlier version, to see that its demo does not stop.
-- **No game was played to its end** for this list, and none was tried on a real board. If one misbehaves later on, tell us.
+- **The start.** In Arcade mode, each game was started twice, given two coins and Start, and compared with the original system ROM.
+- **A longer play.** Each game was then played by a program that presses buttons, for about a hundred seconds, and the pictures were looked at. Two more plays of each, on ours and on the
+  original with the same presses, looked for a game that leaves its play on ours only: that is how the fault of 2020 Super Baseball was found.
+- **What this does not show**: anything later than two minutes into a play, two players at once, Arcade mode set to the USA or Japan over a long play, the sound.
+- **No game was played to its end**, and none was tried on a real board. A fault that needs a rare moment can still be there.
+  If a game misbehaves, [tell us](../../../issues/new?template=report-a-game.yml).
 
 ## The list
 
@@ -53,7 +57,7 @@ On an arcade board, with no coin: 133 games were started twice each, on this ver
 | Breakers Revenge | `breakrev` | same | plays |
 | Burning Fight | `burningf` | plays | plays |
 | Captain Tomaday | `ctomaday` | same | plays |
-| Crossed Swords | `crsword` | **Home mode only** | plays |
+| Crossed Swords | `crsword` | same | plays |
 | Cyber-Lip | `cyberlip` | same | plays |
 | Double Dragon (Neo-Geo) | `doubledr` | same | plays |
 | Eight Man | `eightman` | plays | plays |
@@ -82,12 +86,12 @@ On an arcade board, with no coin: 133 games were started twice each, on this ver
 | Magical Drop II | `magdrop2` | same | plays |
 | Magical Drop III | `magdrop3` | same | plays |
 | Magician Lord | `maglord` | same | plays |
-| Matrimelee | `matrim` | same | refuses |
+| Matrimelee | `matrim` | same | refuses on a board alone |
 | Metal Slug - Super Vehicle-001 | `mslug` | same | plays |
 | Metal Slug 2 - Super Vehicle-001/II | `mslug2` | same | plays |
 | Metal Slug 3 | `mslug3` | same | plays |
-| Metal Slug 4 | `mslug4` | same | refuses |
-| Metal Slug 5 | `mslug5` | same | refuses |
+| Metal Slug 4 | `mslug4` | same | refuses on a board alone |
+| Metal Slug 5 | `mslug5` | same | refuses on a board alone |
 | Metal Slug X - Super Vehicle-001 | `mslugx` | same | plays |
 | Money Puzzle Exchanger | `miexchng` | same | plays |
 | Mutation Nation | `mutnat` | same | plays |
@@ -97,14 +101,14 @@ On an arcade board, with no coin: 133 games were started twice each, on this ver
 | Neo Mr. Do! | `neomrdo` | same | plays |
 | Neo Turf Masters | `turfmast` | same | plays |
 | Neo-Geo Cup '98 - The Road to the Victory | `neocup98` | plays | plays |
-| Nightmare in the Dark | `nitd` | same | refuses |
+| Nightmare in the Dark | `nitd` | same | refuses on a board alone |
 | Ninja Combat | `ncombat` | same | plays |
 | Ninja Commando | `ncommand` | plays | plays |
 | Ninja Master's - Haoh-ninpo-cho | `ninjamas` | same | plays |
 | Over Top | `overtop` | plays | plays |
 | Panic Bomber | `panicbom` | same | plays |
 | Pleasure Goal | `pgoal` | plays | plays |
-| Pochi and Nyaa (Ver 2.02) | `pnyaa` | not tried | not tried |
+| Pochi and Nyaa (Ver 2.02) | `pnyaaa` | same | plays |
 | Pop 'n Bounce | `popbounc` | same | plays |
 | Power Spikes II | `pspikes2` | same | plays |
 | Prehistoric Isle 2 | `preisle2` | plays | plays |
@@ -113,7 +117,7 @@ On an arcade board, with no coin: 133 games were started twice each, on this ver
 | Puzzle Bobble 2 | `pbobbl2n` | same | plays |
 | Puzzle De Pon! | `puzzledp` | same | plays |
 | Puzzled | `joyjoy` | same | plays |
-| Rage of the Dragons | `rotd` | same | refuses |
+| Rage of the Dragons | `rotd` | same | refuses on a board alone |
 | Real Bout Fatal Fury | `rbff1` | plays | plays |
 | Real Bout Fatal Fury 2 - The Newcomers | `rbff2` | plays | plays |
 | Real Bout Fatal Fury Special | `rbffspec` | plays | plays |
@@ -128,7 +132,7 @@ On an arcade board, with no coin: 133 games were started twice each, on this ver
 | Savage Reign | `savagere` | plays | plays |
 | Sengoku | `sengoku` | plays | plays |
 | Sengoku 2 | `sengoku2` | plays | plays |
-| Sengoku 3 | `sengoku3` | same | refuses |
+| Sengoku 3 | `sengoku3` | same | refuses on a board alone |
 | Shock Troopers | `shocktro` | plays | plays |
 | Shock Troopers - 2nd Squad | `shocktr2` | plays | plays |
 | Soccer Brawl | `socbrawl` | plays | plays |
@@ -141,15 +145,15 @@ On an arcade board, with no coin: 133 games were started twice each, on this ver
 | Super Sidekicks | `ssideki` | plays | plays |
 | Super Sidekicks 2 - The World Championship | `ssideki2` | plays | plays |
 | Super Sidekicks 3 - The Next Glory | `ssideki3` | plays | plays |
-| Tecmo World Soccer '96 | `tws96` | not tried | not tried |
-| The Irritating Maze | `irrmaze` | plays, trackball wrong | plays, trackball wrong |
+| Tecmo World Soccer '96 | `twsoc96` | same | plays |
+| The Irritating Maze | `irrmaze` | plays | plays |
 | The King of Fighters '94 | `kof94` | plays | plays |
 | The King of Fighters '95 | `kof95` | plays | plays |
 | The King of Fighters '96 | `kof96` | plays | plays |
 | The King of Fighters '97 | `kof97` | plays | plays |
 | The King of Fighters '98 - The Slugfest | `kof98` | plays | plays |
 | The King of Fighters '99 - Millennium Battle | `kof99` | plays | plays |
-| The King of Fighters 2000 | `kof2000` | plays | refuses |
+| The King of Fighters 2000 | `kof2000` | plays | refuses on a board alone |
 | The King of Fighters 2001 | `kof2001` | plays | plays |
 | The King of Fighters 2002 | `kof2002` | plays | plays |
 | The King of Fighters 2003 | `kof2003` | plays | plays |
@@ -169,4 +173,4 @@ On an arcade board, with no coin: 133 games were started twice each, on this ver
 | World Heroes 2 Jet | `wh2j` | plays | plays |
 | World Heroes Perfect | `whp` | plays | plays |
 | Zed Blade | `zedblade` | same | plays |
-| Zupapa! | `zupapa` | same | refuses |
+| Zupapa! | `zupapa` | same | refuses on a board alone |
