@@ -66,13 +66,13 @@ By our record, nothing of all this went into the ROM, and no value and no addres
 
 ## How it is tested
 
-- 1,024 automatic tests for this version: 916 pass, none fails, 108 are skipped. Nearly all of the skipped ones compare the same games in a second
+- 1,042 automatic tests for this version: 934 pass, none fails, 108 are skipped. Nearly all of the skipped ones compare the same games in a second
   way, and are run on request.
 - Each game is started in MAME with the original system ROM and with this one, and what the game does is compared. See
   [Compatibility](COMPATIBILITY.md).
 - The work was reviewed by agents that had not taken part in it: the first stages together, the later ones one by one, the memory card three times. Before
-  this version, another one went through the sources, the pages and the history, looking for the origin of what is in the ROM. It did not compare the ROM
-  with an original, byte for byte. It found no code, picture, letter shape, tune or game table taken from one, and asked for much of what this page tells.
+  version 0.3, another one went through the sources, the pages and the history, looking for the origin of what is in the ROM; before 0.3.1, what had
+  changed was looked at in the same way. The ROM was not compared with an original, byte for byte. It found no code, picture, letter shape, tune or game table taken from one, and asked for much of what this page tells.
 - All of it happens in one emulator. What a real board would say, nobody knows yet.
 
 ## Who

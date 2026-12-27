@@ -11,7 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from f_util import CART, ENTER, FIRST_ENTRY, FIX_MAP, LATER_ENTRY, Screen, menu_symbol, picture_hash, presses, roms_with, run, run_harness
+from f_util import (ABOUT, CART, ENTER, FIRST_ENTRY, FIX_MAP, LATER_ENTRY, RESTARTED, Screen, menu_symbol, picture_hash, presses, resets, roms_with, run,
+                    run_harness)
 from s2_util import MAME, NO_MAME, ROOT
 from test_s6_panel import ROMS, system_only, why_skip
 
@@ -272,6 +273,36 @@ class RealGames(unittest.TestCase):
         self.assertEqual(result['watch'][0], (FIRST_ENTRY, 0x122, 0))
         self.assertGreaterEqual(peeks[0][0], 4, 'the settings listed')
         self.assertEqual(peeks[1], bytes(wanted))
+
+    def test_a_game_that_restarts(self):
+        """T-02-9 (`spec-features-v1.20`): mslug3 restarts the machine in its first request 0. The menu, opened by DIP switch 1 or by the test switch, both still
+        on during the restart, does not open again: the game comes back with the region and the setting just chosen. At the next power-on it opens."""
+        blocks = json.loads((ROOT / 'spec/observations/settings-blocks.json').read_text(encoding='utf-8'))
+        wanted = bytearray.fromhex(blocks['mslug3']['us'])
+        self.assertGreater(wanted[6], 0)
+        wanted[6] -= 1
+        # the region's screen, one to the left: the USA; the next line, the settings: the second one, a choice down; back, the first line, the game
+        keys = presses('down a left b down a down left b b a')
+        roms = f'{system_only()};{Path(ROMS).resolve()}'
+        for name, inputs, extra in (('DIP switch 1', keys, ('--dips', '1')), ('the test switch', f'0:test:{FIRST_ENTRY + 60},{keys}', ())):
+            with self.subTest(name):
+                out = Path(tempfile.mkdtemp(prefix='neofree-game-'))
+                self.addCleanup(shutil.rmtree, out, True)
+                result = run_harness(out, 'mslug3', FIRST_ENTRY + 40, roms=roms, watch='C10000', inputs=inputs,
+                                     extra=(*extra, '--entry-log', '122', '--entry-cells', '10FDAE:1,10FD82:2,10FD84:16', '--log-from', str(FIRST_ENTRY - 1)))
+                reset, = resets(out)
+                self.assertEqual(len(result['watch']), 2, 'the menu module, once in each boot')
+                entries = [(int(line.split()[0]), [part.partition('=')[2] for part in line.split()[2:]]) for line in (out / 'entries.txt').read_text().splitlines()]
+                before, = (cells for frame, cells in entries if frame < reset)
+                frame, cells = next((frame, cells) for frame, cells in entries if frame > reset)
+                self.assertEqual((before[0], cells[0]), ('00', '02'), 'the requests')
+                self.assertAlmostEqual(frame - reset, RESTARTED, delta=ABOUT)
+                self.assertEqual((before[1:], cells[1:]), (['8001', wanted.hex().upper()],) * 2)
+                if extra:
+                    again = run_harness(out, 'mslug3', 60, roms=roms, vram=FIX_MAP, extra=extra, keep_home=True)
+                    shown = Screen(again['vram'][0x7000])
+                    self.assertIn('Start the game', shown.text())
+                    self.assertIn('Plays USA, arcade', shown.text())
 
 
 if __name__ == '__main__':

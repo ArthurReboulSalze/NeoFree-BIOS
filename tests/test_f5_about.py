@@ -13,7 +13,7 @@ from s2_util import MAME, NO_MAME
 PLATE = 6                                       # the palette of the chosen line (src/menu/colours.s)
 OPEN = 'up a'                                   # the last line of the main screen
 #: The picture of the screen on a fresh machine. A wanted change of the look changes it: look at the picture, then write the new value.
-PICTURE = 'c36f6b9cdcdf35c3'
+PICTURE = '21928f61d4297d88'
 
 
 @unittest.skipUnless(MAME, NO_MAME)
@@ -31,9 +31,10 @@ class About(unittest.TestCase):
 
     def test_what_it_says(self):
         shown, result = self.show(OPEN)
-        for words in ('About this ROM', 'NeoFree BIOS              v', 'MIT licence', 'free for every board', 'Region and mode      default',
+        for words in ('About this ROM', 'MIT licence', 'free for every board', 'Region and mode      default',
                       'Game settings kept   0'):
             self.assertIn(words, shown.text())
+        self.assertRegex(shown.text(), r'NeoFree BIOS +v\d')
         self.assertNotIn('menu', shown.text(), "the version is the ROM's (spec-features-v1.19)")
         self.assertEqual(shown.text_outside_the_safe_area(), [])
         self.assertEqual(result['picture'], PICTURE)

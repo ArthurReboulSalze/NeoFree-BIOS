@@ -2,6 +2,7 @@
 ; registers of spec/features/01 §3, and records what comes back. No soft-DIP layout. The records lie above the work RAM the menu uses.
 ; D1, the vertical blanks the opening may wait for, is 0; BUDGET_ONE: 1; BUDGET_SHORT: 40; BUDGET_LONG: 120; BUDGET_MINUS: -1.
 ; D2, the kind of machine (spec/v5/80 §1), is 0; KIND_HELD: 1; KIND_CONSOLE: 2.
+; D3 is $D3D3D3D3; NO_RESTART: $D3D3D300; AFTER_RESTART: $D3D3D301 (spec/v5/50 §2b).
 ; MIT licence, see ../../LICENSE.
 ;   $108010  the 16-byte buffer given in A0, filled with $5A before the call
 ;   $108020  D0-D7, A0-A6, SP after the call (64 bytes); $108060 SR after the call
@@ -68,6 +69,12 @@ user:   tst.b   d0
         addq.b  #2,d2
         endif
         move.l  #$D3D3D3D3,d3
+        ifdef   NO_RESTART
+        clr.b   d3
+        endif
+        ifdef   AFTER_RESTART
+        move.b  #1,d3
+        endif
         move.l  #$D4D4D4D4,d4
         lea     BUFFER,a0
         move.l  sp,SP_BEFORE

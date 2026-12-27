@@ -13,7 +13,9 @@ video chip needs exactly this table.
 Crossed Swords and 2020 Super Baseball, look for them there and leave your play when they are missing. And the mark that says a memory card is
 formatted, so that a card can be read by both. [More about them](docs/HOW_IT_WAS_MADE.md#two-short-marks).
 
-**Status: version 0.3, early.** Tested in MAME 0.289 only, never on a real board or a real console.
+**Status: version 0.3.1, early.** Tested in MAME 0.289 only, never on a real board or a real console.
+
+**New in 0.3.1:** in Arcade mode, 26 games restart the machine by themselves the first time they start. The opening was then seen twice; now it is seen once.
 
 ## Compatibility
 
@@ -32,10 +34,10 @@ method and its limits are in [Compatibility](docs/COMPATIBILITY.md).
 
 | Automatic tests | |
 |---|---:|
-| Passed | 916 |
+| Passed | 934 |
 | Failed | 0 |
 | Skipped | 108 |
-| **Total** | **1,024** |
+| **Total** | **1,042** |
 
 Nearly all the skipped tests compare the same games in a second way, and are run on request. This is our whole suite. Its tests on real games need
 recordings that we do not publish, so there are fewer to run here: see [Building it yourself](docs/BUILDING.md#the-tests).
@@ -58,7 +60,7 @@ To open the menu, hold **Start and Up** of player 1 while the machine starts, or
 
 ## Use it in MAME
 
-1. Copy [`rom/neofree-bios-0.3.zip`](rom/neofree-bios-0.3.zip) into a new folder, for example `neofree`, and rename it `neogeo.zip`. Do not
+1. Copy [`rom/neofree-bios-0.3.1.zip`](rom/neofree-bios-0.3.1.zip) into a new folder, for example `neofree`, and rename it `neogeo.zip`. Do not
    overwrite your own `neogeo.zip`.
 2. Start a game with that folder first in the search path:
 

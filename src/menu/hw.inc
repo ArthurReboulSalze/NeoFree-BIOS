@@ -12,6 +12,7 @@ REG_STATUS_B    equ $380000             ; bit 0 Start P1, active low (observatio
 KIND_ARCADE     equ 0
 KIND_HELD       equ 1                   ; an arcade board whose program holds Home: the mode is Home, whatever is saved
 KIND_CONSOLE    equ 2                   ; no fix ROM of ours to draw with, no backup RAM: the menu stays shut
+AFTER_RESTART   equ 1                   ; d3.b of MENU_BOOT: a game has just restarted the machine by itself (spec/v5/50 §2b)
 
 ; ------------------------------------------------- what the game is told (03) ----
 REGION_JAPAN    equ 0

@@ -14,8 +14,8 @@ the reference lists them, the frames within the tolerance; (4) the number of non
 "second_boot" (a second run on the same machine), the same checks on it.
 Two signatures made with `--from-start` (spec/v5/50 §5) are compared the same way from the first entry of request 2 on, which both have at the same
 place, but for the credit-need bytes $10FDB0-$10FDB1 (GAME_CYCLE below); what came before differs on purpose, so ours is held to its own rule instead (« the short start », spec/v5/50 §2): that entry at most
-SHORT_START frames after request 0's return, on a boot without request 0 at the frame of a boot's first entry (LATER_BOOT, counted from the last reset), and
-request 0 of a fresh machine at FIRST_BOOT.
+SHORT_START frames after request 0's return, on a boot without request 0 at the frame of a boot's first entry (LATER_BOOT; AFTER_RESTART from the reset when
+the game restarted the machine in its request 0, §2b), and request 0 of a fresh machine at FIRST_BOOT; and the machine restarts before that entry on both sides or on none.
 `--observed-start` leaves that rule out (a build with the reference's timing).
 Prints each difference and exits 1 if there is one.
 The pictures are not compared exactly here: the pixel and fix-map hashes of the reference move with the frame the title appears on; the games that have a
@@ -28,7 +28,8 @@ AFTER_RESET = 30                                 # the first entry after a resta
 SHORT_START = 8                                  # frames from request 0's return to request 2 (spec/v5/50 §2)
 # The first entry F of the ROM we ship (src/hw.inc, FRAME_FIRST_ENTRY): the same on every boot (spec/v5/50 §2a, spec-v5.15).
 FIRST_BOOT = 300                                 # request 0 on a fresh machine
-LATER_BOOT = 300                                 # the first entry of a used machine, and after a restart (counted from it)
+LATER_BOOT = 300                                 # the first entry of a used machine, and after a restart outside request 0 (counted from it)
+AFTER_RESTART = 12                               # the first entry after a restart that the game made in its request 0, counted from it (§2b, spec-v5.39)
 # $10FDB0-$10FDB1, the credits a game asks for: some games write them in a cycle of their own that began in request 0, and the short start changes how long
 # ago that was (spec/v5/50 §5, Q-056): not compared from the start; the signatures from power-on compare them.
 GAME_CYCLE = {'credit_dec'}
@@ -102,6 +103,13 @@ def compare_run(reference: dict, ours: dict, names: dict, tolerance: int, label:
     return problems
 
 
+def check_same_restart(reference: dict, start: dict, label: str) -> list[str]:
+    """A game restarts the machine by itself on both sides or on none (spec/v3/20 §4): before the start, ours is held to its own rule, which would let a restart of ours alone pass."""
+    if (reference.get('reset') is None) == (start['reset'] is None):
+        return []
+    return [f'{label}the machine restarts before the first entry of request 2 ' + ('with the reference only' if start['reset'] is None else f'with ours only, at {start["reset"]}') + ' (spec/v3/20 §4)']
+
+
 def check_short_start(start: dict, tolerance: int, label: str) -> list[str]:
     """Our own rule for what comes before the first entry of request 2 (spec/v5/50 §2)."""
     entry, reset, returned, request0 = start['entry'], start['reset'], start['return0'], start.get('request0')
@@ -111,9 +119,11 @@ def check_short_start(start: dict, tolerance: int, label: str) -> list[str]:
         if entry - returned > SHORT_START:
             return [f'{label}request 2 at {entry}, {entry - returned} frames after request 0\'s return at {returned} (at most {SHORT_START}, spec/v5/50 §2)']
         return []
-    expected = (reset or 0) + LATER_BOOT
+    restarted = reset is not None and returned is None and request0 is not None        # in a request 0 that never returned
+    expected = (reset or 0) + (AFTER_RESTART if restarted else LATER_BOOT)
     if abs(entry - expected) > tolerance:
-        return [f'{label}request 2 at {entry}, expected {expected} on a boot without request 0 (tolerance {tolerance}, spec/v5/50 §2)']
+        when = 'after the game\'s own restart' if restarted else 'on a boot without request 0'
+        return [f'{label}request 2 at {entry}, expected {expected} {when} (tolerance {tolerance}, spec/v5/50 §2)']
     return []
 
 
@@ -124,8 +134,10 @@ def compare(reference: dict, ours: dict, tolerance: int, picture: bool = True, s
     skipped = frozenset(GAME_CYCLE) if ours.get('from_start') else frozenset()
     problems = compare_run(reference, ours, names, tolerance, '', picture, skipped)
     if ours.get('from_start') and short_start:
-        problems += check_short_start(ours['start'], tolerance, '')
+        problems += check_same_restart(reference['start'], ours['start'], '') + check_short_start(ours['start'], tolerance, '')
         if 'second_boot' in ours:
+            if 'second_boot' in reference:
+                problems += check_same_restart(reference['second_boot']['start'], ours['second_boot']['start'], 'second boot: ')
             problems += check_short_start(ours['second_boot']['start'], tolerance, 'second boot: ')
     if 'second_boot' in reference:
         if 'second_boot' not in ours:

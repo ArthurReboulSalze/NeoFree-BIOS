@@ -64,11 +64,19 @@ ENTER = '0:start:20,0:up:20'                    # Start and Up held at power-on:
 #: home console (kind 2: the arcade board's memory does not answer either). The rest of the machine stays the arcade board's.
 HELD = ('--force-read', '380000:80:00')
 CONSOLE = ('--force-read', '380000:80:00,D02400:FF:00,D02402:FF:00')
+#: The frames from the reset to the first entry when a game has restarted the machine in its request 0 (spec/v5/50 §2b), and their tolerance.
+RESTARTED, ABOUT = 12, 6
 
 
 def presses(buttons: str, start: int = 30, step: int = 8) -> str:
     """The --input of the harness for buttons pressed one after the other, three frames each."""
     return ','.join(f'{start + step * i}:{button}:3' for i, button in enumerate(buttons.split()))
+
+
+def resets(out: Path) -> list[int]:
+    """The frames at which the machine of a run was reset, after its power-on."""
+    log = out / 'resets.txt'
+    return [int(frame) for frame in log.read_text().split()] if log.exists() else []
 
 
 class Screen:

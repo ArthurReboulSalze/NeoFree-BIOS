@@ -3,7 +3,7 @@
 ; MIT licence, see ../LICENSE.
 
 ; ------------------------------------------- what a program reads of us ----
-ROM_VERSION     equ 1               ; the mark at $C00600 (spec v5/80 §5): one more in each ROM delivered
+ROM_VERSION     equ 2               ; the mark at $C00600 (spec v5/80 §5): one more in each ROM delivered
 ROM_SUPPORTS    equ 1               ; bit 0: the program that runs the ROM may hold Home; the others 0 until a page gives them a meaning
 
 ; ---------------------------------------------------------------- memory ----
@@ -316,8 +316,13 @@ KIND_CONSOLE    equ 2               ; a home console: Home, and only the registe
 OUR_CARD_SCREEN equ OUR_CELLS+$31   ; .b while CARD_ERROR runs (spec v5/100 §7): bits 4 and 5, those of STATUS_B_NO_CARD, once a frame of the screen had no card;
 CARD_LISTED     equ 0               ; and this bit once the list of the saves was shown
 OUR_CARD_OPEN   equ OUR_CELLS+$32   ; .b non-zero while the memory card is open to our writes: a Start may come then (spec v5/100 §1)
-OUR_STACK       equ OUR_CELLS+$F0   ; the top of our own stack on the paths that give a block back ($10FB34-$10FBEF; v3/20 §3, finding 13)
-                                    ; (our cells above use OUR_CELLS+0 to +$32)
+OUR_RESTARTED   equ OUR_CELLS+$33   ; .b 1: this boot follows a restart that the game made in its request 0 (spec v5/50 §2b), else 0; MENU_BOOT's D3.b
+OUR_INIT_MARK   equ OUR_CELLS+$34   ; 8 bytes: INIT_MARK_1 and INIT_MARK_2 from an entry with request 0 to its return, on an arcade board; init reads them
+OUR_INIT_NGH    equ OUR_CELLS+$3C   ; .w and with them the number of the game (spec v5/50 §2b, spec-v5.40)
+INIT_MARK_1     equ 'InR0'          ; before it clears the work RAM, which a restart leaves as it was (our own letters: any would do)
+INIT_MARK_2     equ 'NeoF'
+OUR_STACK       equ OUR_CELLS+$F0   ; the top of our own stack on the paths that give a block back ($10FB3E-$10FBEF; v3/20 §3, finding 13)
+                                    ; (our cells above use OUR_CELLS+0 to +$3D)
 OUR_RESTORE     equ OUR_CELLS+10    ; .b non-zero on a later boot until the first entry: the game's block is given back then (v3/20 §3)
 OUR_MENU_DIPS   equ OUR_CELLS+$10   ; 16 bytes: the buffer given to MENU_BOOT in A0 (spec/features/01 §3); zero again once copied
 IN_COIN1        equ 0               ; the bits of OUR_INPUT_PREV and of a reading's presses: REG_STATUS_A's for the switches,
@@ -334,7 +339,8 @@ IN_SELECTS      equ STATUS_B_SELECTS<<IN_STARTS_AT
 ; Frames counted by wait_frame from the end of init, two fewer than the harness's. Request 2 comes two frames after request 0's return, one or two more
 ; for a large block (S3_SPLIT_BLOCK, S3_LATE_BLOCK); request 3 two frames after DEMO_END's return (tests/test_s2_mame.py, test_s6_services.py,
 ; test_s10_short_start.py).
-FRAME_FIRST_ENTRY  equ 298          ; the first entry of every boot: 300 of the harness (spec v5/50 §2a), the time of the opening and its tune
+FRAME_FIRST_ENTRY  equ 298          ; the first entry of every boot: 300 of the harness (spec v5/50 §2a), the time of the opening and its tune;
+FRAME_RESTARTED    equ 10           ; but after a restart that the game made in its request 0: 12 frames after it (§2b), no opening and no menu
 CONSOLE_FIRST      equ 4            ; on a home console, every game: 5 of the harness, the original's; never earlier (spec v5/90 §1)
 FIRST_STEPS        equ 4            ; the first entry comes that many frames after S1 (v3/21), also when a long menu has passed its frame
 ; The observed start only (tools/build.py --start observed, spec v5/50 §4): the reference's first entries, and the eye-catcher phase.

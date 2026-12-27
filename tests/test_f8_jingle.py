@@ -13,7 +13,7 @@ import wave
 from pathlib import Path
 
 from f_draws import TUNE as THE_TUNE, before, counts, memory, packed
-from f_util import CART, CONSOLE, ENTER, FIRST_ENTRY, LATER_ENTRY, roms_with, run_harness
+from f_util import CART, CONSOLE, ENTER, FIRST_ENTRY, LATER_ENTRY, resets, roms_with, run_harness
 from s2_util import MAME, NO_MAME, ROOT
 from test_s6_panel import ROMS, why_skip
 
@@ -338,7 +338,8 @@ class Played(unittest.TestCase):
 
     @unittest.skipIf(why_skip(), why_skip())
     def test_a_game_that_restarts(self):
-        """mslug3 restarts the machine in request 0, its own sound program in the sound CPU meanwhile: the music starts again and stops again."""
+        """mslug3 restarts the machine in request 0, its own sound program in the sound CPU meanwhile: the music has played
+        once, and the boot after the restart gives the sound CPU the core's own commands only (spec/features/01 §3, `spec-features-v1.20`)."""
         if not (Path(ROMS) / 'mslug3.zip').exists():
             self.skipTest(f'{ROMS} holds no mslug3.zip')
         system = Path(tempfile.mkdtemp(prefix='neofree-restart-'))
@@ -346,10 +347,10 @@ class Played(unittest.TestCase):
         shutil.copytree(self.endless / 'neogeo', system / 'neogeo')
         take = self.take(f'{system};{Path(ROMS).resolve()}', 800, game='mslug3')
         for command, reply in ((START, START), (STOP, 'AB')):
-            self.assertEqual([sum(sent == command for _, sent in take.sent), take.replies.count(reply)], [2, 2])
-        starts, stops = ([frame for frame, sent in take.sent if sent == command] for command in (START, STOP))
-        self.assertAlmostEqual(stops[1] - starts[1], USED - 9, delta=1)
-        self.assertGreater(take.level(stops[1] - FIRST - 3), 500)
+            self.assertEqual([sum(sent == command for _, sent in take.sent), take.replies.count(reply)], [1, 1])
+        reset, = resets(self.out)
+        self.assertLess(max(frame for frame, sent in take.sent if sent in (START, NEXT, FADE, STOP)), reset)
+        self.assertTrue([sent for frame, sent in take.sent if frame > reset], 'the core\'s commands of the second boot')
 
 
 @unittest.skipUnless(MAME, NO_MAME)

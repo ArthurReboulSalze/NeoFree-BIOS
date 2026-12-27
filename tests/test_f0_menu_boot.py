@@ -143,6 +143,24 @@ class TheKindOfMachine(unittest.TestCase):
                 self.assertEqual(result['peek'][AFTER][60:64], block[SP_BEFORE - SR_AFTER:][:4], 'the stack pointer')
                 self.assertFalse(any(result['peek'][0x100000]), 'the work RAM')
 
+    @unittest.skipUnless(MAME, NO_MAME)
+    def test_after_a_games_restart(self):
+        """§3, `spec-features-v1.20`: D3 = 1: no frame, no menu and no opening, whatever is held and whatever D1 says; not a byte of backup RAM."""
+        # DIP switch 1 opens the menu at power-on; A starts the game; then the test switch, Start and Up are held during the cartridge's own call
+        held = '60:a:3,' + ','.join(f'{FIRST_ENTRY - 2}:{name}:60' for name in ('test', 'start', 'up'))
+        for name, defines, options, wanted in (
+                ('restarted', ('AFTER_RESTART', 'BUDGET_LONG'), {'inputs': held, 'dips': ('--dips', '1')}, (0, 0, 2, 0x80, 0)),
+                ('restarted, Home held', ('AFTER_RESTART', 'BUDGET_LONG', 'KIND_HELD'), {'inputs': held, 'dips': ('--dips', '1')}, (0, 0, 2, 0, 0)),
+                ('not restarted', ('NO_RESTART', 'BUDGET_SHORT'), {}, (1, 40, 2, 0x80, 0))):
+            with self.subTest(name):
+                log = (*options.pop('dips', ()), '--write-log', f'{MARK:X}:1,D00000:65536', '--log-from', str(FIRST_ENTRY - 1))
+                result, out = run('restarted', CART, FIRST_ENTRY + 80, roms_with('f_probe', *defines), peek='108020:64', extra=log, **options)
+                d0, d1, d2, d3, d4 = struct.unpack_from('>5I', result['peek'][AFTER])
+                self.assertEqual((d0 & 0xFF, d1, d2 & 0xFF, d3 & 0xFF, d4 & 0xFF), wanted)
+                written = [int(line.split()[3], 16) for line in (out / 'entries.txt').read_text().splitlines()]
+                first, last = (at for at, address in enumerate(written) if address == MARK)
+                self.assertEqual(last - first > 1, wanted[0] == 1, 'backup RAM: the draw of an opening, and nothing without one')
+
 
 if __name__ == '__main__':
     unittest.main()

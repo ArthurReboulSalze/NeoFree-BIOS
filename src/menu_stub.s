@@ -25,6 +25,7 @@ REGION          equ 2
 ; ---------------------------------------------------------------------------
 ; menu_boot - $C10000: no menu is shown. Returns at once, waits for no vertical blank, writes no memory.
 ;   in: d2.b the kind of machine: 0 an arcade board, else the mode is Home (spec v5/80 §4)
+;       (d3.b, 1 after a game's own restart, spec v5/50 §2b: nothing to do here, no menu and no opening)
 ;   out: d0.b 0 (not shown), d1.l 0 (no frame waited for), d2.b the region, d3.b the mode, d4.b 0 (no soft-DIP bytes at A0)
 ; ---------------------------------------------------------------------------
 menu_boot:

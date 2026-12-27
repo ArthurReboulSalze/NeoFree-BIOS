@@ -439,6 +439,16 @@ HOME_MODE set   HOME_MODE+1
         move.b  d0,$3A000D
         jmp     $C00402
         endif
+        ifdef   WATCHDOG_2_TEST                 ; with it (spec v5/50 §2b): request 2 stops serving the watchdog, once
+        tst.b   $D00102
+        bne.s   .eye_run
+        move.b  d0,$3A001D
+        st      $D00102
+        move.b  d0,$3A000D
+        move.w  #$2700,sr
+.starve_2:
+        bra.s   .starve_2
+        endif
 .eye_run:
         ifdef   CELLS_TEST
         tst.b   $10FE8C
@@ -655,6 +665,21 @@ HOME_MODE set   HOME_MODE+1
         dbra    d2,.own_write
         move.b  d0,$3A000D
 .own_done:
+        endif
+        ifdef   WHITE_TEST                      ; a variant (spec v5/50 §2b): request 0 makes every colour white
+        tst.b   d0
+        bne.s   .white_done
+        lea     $400000,a1
+        move.w  #4096-1,d1
+.white: move.w  #$7FFF,(a1)+
+        dbra    d1,.white
+.white_done:
+        endif
+        ifdef   JUMP_IN_INIT_TEST               ; a variant (spec v5/50 §2b): request 0 starts the machine again by a jump to the first init entry
+        tst.b   d0
+        bne.s   .jump_done
+        jmp     $C00402
+.jump_done:
         endif
         ifdef   WATCHDOG_TEST                   ; a variant (spec v3/20 §4): request 0 stops serving the watchdog, so the board resets
         tst.b   d0

@@ -13,8 +13,9 @@
         include "hw.inc"
 
 MENU_VERSION    macro                   ; the version the menu shows: the number of the ROM's public release (spec/features/02)
-        dc.b    'v0.3'
+        dc.b    'v0.3.1'
         endm
+VERSION_SIZE    equ 6                   ; its letters: both screens place it by its last one
 
 ; ========================================================== the menu table ===
 ; spec/features/01 §3. Entries of 6 bytes, each a JMP absolute.l. A reserved entry has an RTS behind it.
@@ -34,10 +35,12 @@ MENU_VERSION    macro                   ; the version the menu shows: the number
 ;         a0    the core's buffer of 16 bytes for the player's soft-DIP bytes
 ;         d1.l  the vertical blanks the opening may wait for (spec/features/06 §3); 0 or less: no opening
 ;         d2.b  the kind of machine (KIND_..., spec/v5/80 §1)
+;         d3.b  AFTER_RESTART: the game has just restarted the machine by itself (spec/v5/50 §2b); 0 at any other boot
 ;         SR = $2700, at least 1 KiB of stack
 ;   out:  d0.b  1 if the menu or the opening was shown      d1.l  the vertical blanks waited for
 ;         d2.b  the region for the game      d3.b  the mode for the game
 ;         d4.b  1 if the buffer was filled   (d5-d7, a0-a6 may change)
+; After a game's restart no entry condition is looked at and no opening is drawn or played, whatever d1 says.
 ; With no entry condition and no opening (no time for it, or no cartridge) it returns the choices in effect (saved.s) at once, waits for no
 ; vertical blank and writes no memory but its stack and, when settings are saved for the game, the core's buffer. The opening writes 16 bytes of
 ; the menu's backup RAM (next_draws, saved.s).
@@ -64,6 +67,8 @@ menu_boot:
         move.b  d2,d7
         swap    d7
         move.b  d0,d7
+        cmp.b   #AFTER_RESTART,d3
+        beq     .restarted
         move.l  d1,d5
         bsr     entry_wanted                    ; d1 = the frames it waited
         bne     .open
@@ -75,6 +80,8 @@ menu_boot:
         bne     .open
         moveq   #1,d5
         bra     .return
+.restarted:
+        moveq   #0,d1
 .at_once:
         moveq   #0,d5
 .return:

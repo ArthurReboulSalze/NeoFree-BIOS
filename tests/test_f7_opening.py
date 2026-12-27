@@ -16,8 +16,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from f_draws import after, counts, machine
-from f_util import CART, CONSOLE, ENTER, FIRST_ENTRY, FIX_MAP, HELD, LATER_ENTRY, Screen, menu_symbol, picture_hash, roms_with, run, run_harness
+from f_draws import BLOCK, PLACE, SIZE, after, counts, machine, memory, packed
+from f_util import (ABOUT, CART, CONSOLE, ENTER, FIRST_ENTRY, FIX_MAP, HELD, LATER_ENTRY, RESTARTED, Screen, menu_symbol, picture_hash, resets, roms_with, run,
+                    run_harness)
 from s2_util import LOW_PRIORITY, MAME, NO_MAME, ROOT, built, built_mame, read_png
 from test_s6_panel import ROMS, system_only, why_skip
 
@@ -31,6 +32,7 @@ FRESH, USED = FIRST_ENTRY, LATER_ENTRY          # the first entry of the two kin
 BLANK_MAP = [make_opening.BLANK] * (make_opening.COLUMNS * make_opening.ROWS)
 #: At the end of frame f of the harness, the fix map and the colours are those of frame f - LATE of the opening, counted from 0.
 LATE = 4
+SEEN = 2                                        # the picture taken at the end of the harness's frame n + 2 is that of frame n
 TIME = FRESH - 8                                # the frames an opening has; nothing is drawn in the last one
 SUN, HORIZON, PULSE = range(3)
 BLUE, INK = 0, 4                                # moods: the first, and one with a light ground
@@ -510,19 +512,34 @@ class Heavy(Boots):
 class Restart(unittest.TestCase):
 
     def test_a_game_that_restarts(self):
-        """T-06-4: mslug3 restarts the machine in request 0: the opening again, the next entry at its frame after the reset."""
-        if not (Path(ROMS) / 'mslug3.zip').exists():
-            self.skipTest(f'{ROMS} holds no mslug3.zip')
+        """T-06-4 (`spec-features-v1.20`): mslug3 and blazstar restart the machine in request 0: one opening in the whole run, a black picture from the reset to
+        the entry, 12 frames after it, the draw's bytes left alone; at the next power-on the next opening."""
         roms = f'{system_only()};{Path(ROMS).resolve()}'
-        first, _ = run('opening-restart', 'mslug3', 800, roms, watch='122,C10000')
-        calls = [frame for frame, address, _ in first['watch'] if address == 0xC10000]
-        entries = [frame for frame, address, _ in first['watch'] if address == 0x122]
-        self.assertGreaterEqual(len(calls), 2, 'it restarted')
-        reset = calls[1] - calls[0]             # the first call is at frame calls[0] of its boot
-        self.assertAlmostEqual(next(f for f in entries if f > calls[1]) - reset, USED, delta=6)
-        again, _ = run('opening-restarted', 'mslug3', reset + 250, roms, vram=FIX_MAP)
-        self.assertEqual(shown(again['vram'][0x7000]), openings().maps[-1])
-
+        first = after(None, counts())
+        for game in ('mslug3', 'blazstar'):
+            with self.subTest(game):
+                if not (Path(ROMS) / f'{game}.zip').exists():
+                    self.skipTest(f'{ROMS} holds no {game}.zip')
+                out = Path(tempfile.mkdtemp(prefix='neofree-restart-'))
+                self.addCleanup(shutil.rmtree, out, True)
+                result = run_harness(out, game, FRESH + 60, roms=roms, watch='122,C10000', snap=','.join(map(str, range(FRESH, FRESH + 40))),
+                                     extra=('--write-log', f'D0{BLOCK + PLACE:04X}:{SIZE}'))
+                reset, = resets(out)
+                self.assertGreater(reset, FRESH)
+                self.assertEqual(len([frame for frame, address, _ in result['watch'] if address == 0xC10000]), 2, 'the menu module, once in each boot')
+                entry, request = next((frame, request) for frame, address, request in result['watch'] if address == 0x122 and frame > reset)
+                self.assertEqual(request, 2)
+                self.assertAlmostEqual(entry - reset, RESTARTED, delta=ABOUT)
+                lit = [frame for frame in range(reset + 1, entry) if any(read_png(result['snap'][frame + SEEN])[2])]
+                self.assertEqual(lit, [], 'black from the reset to the entry')
+                drawn = [int(line.split()[0]) for line in (out / 'entries.txt').read_text().splitlines()]
+                self.assertTrue(drawn and max(drawn) < FRESH, 'the draw of the first boot, no other')
+                self.assertEqual(memory(out), packed(first))
+                (out / 'resets.txt').unlink()
+                again = run_harness(out, game, FRESH + 20, roms=roms, watch='122', snap='150', keep_home=True)
+                self.assertEqual(memory(out), packed(after(first, counts())))
+                self.assertTrue(any(read_png(again['snap'][150])[2]), 'an opening again')
+                self.assertEqual((again['watch'][0][0], resets(out)), (USED, []))
 
 if __name__ == '__main__':
     unittest.main()

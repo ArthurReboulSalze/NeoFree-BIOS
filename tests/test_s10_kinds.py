@@ -25,7 +25,7 @@ from swap16 import swap16
 ARCADE, HELD, CONSOLE = 0, 1, 2
 #: --force-read for each kind (spec v5/80 §6)
 FORCE = {ARCADE: '', HELD: '380000:80:00', CONSOLE: '380000:80:00,D02400:FF:00,D02402:FF:00'}
-MARK = bytes.fromhex('4E65 6F46 7265 6500 0001 0001')           # §5: at $600 of the image
+MARK = bytes.fromhex('4E65 6F46 7265 6500 0002 0001')           # §5: at $600 of the image
 MENU_BLOCK = 0xF000                              # the menu's part of backup RAM, from $D00000 on
 DRAWS = range(0xF010, 0xF020)                    # what the opening writes there at every boot (spec/features/06 §5)
 ASKED = bytes.fromhex('A55A 5AA5')
@@ -254,7 +254,7 @@ class TheMark(unittest.TestCase):
         image = (built() / 'sp-s2.bin').read_bytes()
         self.assertEqual(image[0x600:0x60C], MARK)
         self.assertEqual(swap16((built() / 'mame/neogeo/sp-s2.sp1').read_bytes())[0x600:0x60C], MARK)
-        self.assertEqual((built() / 'mame/neogeo/sp-s2.sp1').read_bytes()[0x600:0x60C], bytes.fromhex('654E 466F 6572 0065 0100 0100'))
+        self.assertEqual((built() / 'mame/neogeo/sp-s2.sp1').read_bytes()[0x600:0x60C], bytes.fromhex('654E 466F 6572 0065 0200 0100'))
         self.assertEqual(int.from_bytes(image[0x60A:0x60C], 'big') & 0xFFFE, 0, 'the bits without a meaning')
         text = image[0x60C:image.index(0, 0x60C)].decode('ascii')
         self.assertRegex(text, r'^NeoFree BIOS \S.* MIT$')

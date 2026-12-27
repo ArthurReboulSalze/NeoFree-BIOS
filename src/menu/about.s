@@ -93,7 +93,7 @@ draw_kept:                                      ; the second frame      uses: d0
 
 about_words:
         dc.b    LABEL_X,ABOUT_Y+1,PAL_PANEL>>12,'NeoFree BIOS',0
-        dc.b    LABEL_X+26,ABOUT_Y+1,PAL_LABEL>>12
+        dc.b    LABEL_X+30-VERSION_SIZE,ABOUT_Y+1,PAL_LABEL>>12
         MENU_VERSION
         dc.b    0
         dc.b    LABEL_X,ABOUT_Y+3,PAL_LABEL>>12,'A system ROM written from',0

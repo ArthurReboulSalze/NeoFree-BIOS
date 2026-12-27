@@ -7,7 +7,7 @@
 ;   $000-$07F  vectors 0-31 (the switchable part)      $402-$5FF  the jump table, 85 entries of 6 bytes (JMP absolute.l)
 ;   $080-$401  zero                                     $600-$1FFF our mark (spec v5/80 §5), code
 ;   $2000-$43FF  the lookup tables, put there by the build (tools/gen_tables.py, spec/v5/20)
-;   $4400-     HOW_TO_PLAY's picture, our texts; zero to $FFFF    $10000-$1FFFF  the menu's unit
+;   $4400-     HOW_TO_PLAY's picture, the calendar, the memory card, MESS_OUT, the per-game list; zero to $FFFF    $10000-$1FFFF  the menu's unit
 ;
 ; Files: hw.inc (addresses), bios.s (vectors, jump table, init, the boot's steps, exceptions), user.s (entering the game, the dispatcher, the
 ; returns, frames), io.s (SYSTEM_IO, SYSTEM_INT1: coins, Start, the controller cells, the auto-start timer, the demo end), services.s (the credits,
@@ -70,7 +70,7 @@ rom_mark:
         dc.b    'NeoFree',0
         dc.w    ROM_VERSION
         dc.w    ROM_SUPPORTS
-        dc.b    'NeoFree BIOS 1 MIT',0          ; for a reader: the same version; no program reads it
+        dc.b    'NeoFree BIOS 2 MIT',0          ; for a reader: the same version; no program reads it
         even
 
 ; ---------------------------------------------------------------------------
@@ -82,6 +82,21 @@ init:
         kick                                    ; 2.
         move.w  #IRQACK_ALL,REG_IRQACK          ; 3. acknowledge all pending interrupts
         bsr     card_lock                       ; the memory card shut, on the three kinds: a game may have been left in the middle of a save (spec v5/100 §1)
+
+; A game that restarts the machine in its request 0 (spec v5/50 §2b): the mark enter_user left is still whole, and the cartridge is the one it was left for.
+; Read here, before the clear, kept in a6: 0 if so.
+        movem.l OUR_INIT_MARK,d5-d6
+        sub.l   #INIT_MARK_1,d5
+        sub.l   #INIT_MARK_2,d6
+        or.l    d5,d6
+        moveq   #0,d5
+        move.w  OUR_INIT_NGH,d5
+        sub.w   CART_NGH,d5
+        or.l    d5,d6
+        movea.l d6,a6
+        bne     .clear_ram
+        bsr     clear_colours                   ; its picture gone at once: black until the entry
+.clear_ram:
 
 ; 4. Clear the work RAM, all but the init counter, which goes up by one. The return address of zero_regs is popped before the clear.
         move.l  TEST_INIT_COUNT,d7
@@ -95,7 +110,10 @@ init:
         dbra    d5,.ram32
         dbra    d6,.ram
         move.l  d7,TEST_INIT_COUNT
-
+        move.l  a6,d0
+        bne     .kind
+        addq.b  #1,OUR_RESTARTED
+.kind:
         bsr     find_kind                       ; an arcade board, one whose program holds Home, or a console (records.s, spec v5/80)
         cmp.b   #KIND_CONSOLE,OUR_KIND
         bne     .board
@@ -118,8 +136,8 @@ init:
         move.b  d0,REG_SETCL1
         move.b  d0,REG_SETCL2
 
-; The menu module, once per boot (spec/features/01 §3): told whether a cartridge is present and the kind of machine, it returns the region, the mode and
-; maybe the player's soft-DIP bytes. It may change d5-d7 and a0-a6: the cartridge is looked for again after it (nothing is left on the stack).
+; The menu module, once per boot (spec/features/01 §3): told whether a cartridge is present, the kind of machine and whether the game has just restarted
+; it, it returns the region, the mode and maybe the player's soft-DIP bytes. It may change d5-d7 and a0-a6: the cartridge is looked for again after it (nothing is left on the stack).
         bsr     cart_present
         tst.b   d0
         beq     .no_list
@@ -127,8 +145,10 @@ init:
 .no_list:
         lea     OUR_MENU_DIPS,a0
         moveq   #0,d1                           ; the opening's budget in d1.l (spec/features/01 §3, 06 §3; C5): the frames up to F - 6, F
-        cmp.b   #KIND_CONSOLE,OUR_KIND          ; this boot's first entry (first_frame), less those counted since init; 0 on a console, or when
-        beq     .budget                         ; none are left
+        cmp.b   #KIND_CONSOLE,OUR_KIND          ; this boot's first entry (first_frame), less those counted since init; 0 on a console, after a
+        beq     .budget                         ; game's restart (spec v5/50 §2b), or when none are left
+        tst.b   OUR_RESTARTED
+        bne     .budget
         bsr     first_frame
         move.l  d6,d1
         subq.l  #OPENING_MARGIN,d1
@@ -138,6 +158,7 @@ init:
 .budget:
         kick
         move.b  OUR_KIND,d2
+        move.b  OUR_RESTARTED,d3
         jsr     MENU_BOOT
         tst.b   OUR_KIND                        ; the program's Home wins over the menu's choice, and a console has no other (spec v5/80 §1)
         beq     .mode
@@ -200,7 +221,7 @@ console_boot:
         moveq   #REQUEST_INIT,d0
         bra     enter_user
 
-; later_boot - spec v3/20 §2: no request 0. The first entry, at the same frame, is request 2, for $114 = 0 too (spec v5/50 §2; the observed build shows
+; later_boot - spec v3/20 §2: no request 0. The first entry, at the frame first_frame gave, is request 2, for $114 = 0 too (spec v5/50 §2; the observed build shows
 ; the eye-catcher first), whatever came in frame F (v5/60 §6); the game's block is given back just before it (restore_pending).
 later_boot:
         lea     OUR_STACK,sp                    ; our own stack: the block given back cannot lie under it (finding 13)
@@ -218,12 +239,15 @@ later_boot:
         moveq   #REQUEST_ATTRACT,d0
         bra     enter_user
 
-; first_frame - d6.l = F, the frame of this boot's first entry on our count: the same for every boot, a fresh machine, a used one or a restart (spec
-; v5/50 §2a). The observed build keeps the reference's, one for a fresh machine and one for the others (v1/11, v3/20 §2).    uses: d6
+; first_frame - d6.l = F, the frame of this boot's first entry on our count: the same on a fresh machine and on a used one (spec v5/50 §2a), and a few
+; frames only after a restart that the game made in its request 0 (§2b). The observed build keeps the reference's, one for a fresh machine and one for the others (v1/11, v3/20 §2).    uses: d6
 first_frame:
         move.b  start_observed(pc),d6
         bne     .observed
         move.l  #FRAME_FIRST_ENTRY,d6
+        tst.b   OUR_RESTARTED
+        beq     .done
+        moveq   #FRAME_RESTARTED,d6
         rts
 .observed:
         move.l  #FRAME_USER_INIT,d6
@@ -420,6 +444,7 @@ vector  set     vector+1
 
 exception:
         move.w  #$2700,sr
+        clr.l   OUR_INIT_MARK                   ; a reset from this screen is a person's: an ordinary boot (spec v5/50 §2b, spec-v5.40)
         lea     STACK_TOP,sp
         bsr     card_lock                       ; the memory card shut, as in init
         move.w  d0,d7
@@ -444,12 +469,13 @@ exception:
         include "services.s"
         include "records.s"
         include "sound.s"
-        include "messages.s"
         include "text.s"
         org     TABLES_END                      ; $C02000-$C043FF hold the lookup tables (spec/v5/20, tools/gen_tables.py): the rest after them
         include "htp_picture.s"
         include "calendar.s"
         include "memcard.s"
+        even
+        include "messages.s"
 
 ; ================================================================ text ===
 text_title:             dc.b    'NeoFree BIOS',0

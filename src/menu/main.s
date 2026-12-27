@@ -404,7 +404,7 @@ word_none:              dc.b    'none',0
 
 help_main:              dc.b    3,(PAL_BUTTONS|TILE_UP_DOWN)>>8,TILE_UP_DOWN&$FF,' Choose',0
                         dc.b    14,(PAL_BUTTONS|TILE_A)>>8,TILE_A&$FF,' OK',0
-                        dc.b    31,PAL_BUTTONS>>8,TILE_BLANK,' '
+                        dc.b    35-VERSION_SIZE,PAL_BUTTONS>>8,TILE_BLANK,' '
                         MENU_VERSION
                         dc.b    0
                         dc.b    $FF

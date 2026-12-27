@@ -15,7 +15,7 @@ Keep your own system files: put NeoFree BIOS in a folder of its own, never over 
 
 Tried with MAME 0.289.
 
-1. Copy `neofree-bios-0.3.zip` into a new folder as `neogeo.zip`.
+1. Copy `neofree-bios-0.3.1.zip` into a new folder as `neogeo.zip`.
 2. Give that folder first, then the folder of your games:
 
 ```
@@ -28,7 +28,7 @@ MAME warns about wrong checksums at each start. It compares the files with the o
 
 ### Two special cases
 
-[`neofree-bios-0.3-extras.zip`](../rom/neofree-bios-0.3-extras.zip) holds two folders. Unpack it in the same `neofree` folder: they go beside `neogeo.zip`.
+[`neofree-bios-0.3.1-extras.zip`](../rom/neofree-bios-0.3.1-extras.zip) holds two folders. Unpack it in the same `neofree` folder: they go beside `neogeo.zip`.
 
 - **`irrmaze`, for The Irritating Maze.** That game brings a system ROM of its own inside its archive, and MAME uses it instead of NeoFree BIOS. With this folder
   first in the search path, MAME takes ours. The trackball works.

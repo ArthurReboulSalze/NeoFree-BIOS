@@ -21,7 +21,7 @@ body:
     attributes:
       label: Version of NeoFree BIOS
       description: It is on the menu's main screen, and in the name of the zip.
-      placeholder: "0.3"
+      placeholder: "0.3.1"
     validations:
       required: true
   - type: input

@@ -44,6 +44,11 @@ enter_user:
         move.b  d0,REG_CRDLOCK1                 ; memory card locked,
         move.b  d0,REG_CRDLOCK2
         move.b  d0,REG_SRAMLOCK                 ; backup RAM locked,
+        tst.b   d0
+        bne     .palette
+        move.l  #INIT_MARK_1,OUR_INIT_MARK      ; (request 0: our mark for init, until it returns, should the game restart the machine: spec v5/50 §2b)
+        move.l  #INIT_MARK_2,OUR_INIT_MARK+4
+        move.w  CART_NGH,OUR_INIT_NGH           ; (whose it is: a cartridge of several games may start another)
         bra     .palette
 .console:                                       ; (of these four, a console has the card's two: spec v5/90 §2, v5/100 §1. Not by a BSR: a game's block may end
         move.b  d0,REG_CRDLOCK1                 ; where the stack begins)
@@ -81,6 +86,7 @@ user_registers:
 system_return:
         move.w  #$2700,sr                       ; first: the game's stack and interrupts are left behind
         lea     STACK_TOP,sp
+        clr.l   OUR_INIT_MARK                   ; request 0 has returned: a restart from now on is an ordinary one (spec v5/50 §2b)
         moveq   #0,d7
         move.b  OUR_REQUEST,d7                  ; ours: a game may write $10FDAE (spec v5/60 §6)
         move.l  d7,TEST_RETURN_REQ              ; the test words of v0
@@ -290,6 +296,7 @@ short_start:
 ; clear_picture - the picture as step 3a has it, about 110 lines of a frame: every colour of the bank of $3A001F at 0, the sprites as LSP_1st leaves them, a
 ; blank fix map. Nothing else: not the other maps of SCB1, not $7500-$7FFF, not the other bank.
 ; The colours first, about 25 lines, the time of the vertical blank: the game's backdrop would show, for a frame, where its sprites are gone (sengoku3's is white).
+; clear_colours - that part alone, for init too.
 ;   uses: d0-d5, a0-a3
 ; ---------------------------------------------------------------------------
 last_frame:
@@ -301,6 +308,17 @@ last_frame:
         bra     count_frame
 
 clear_picture:
+        bsr     clear_colours
+        bsr     lsp_1st
+        move.w  #FIX_MAP,(a0)
+        moveq   #' ',d0
+        move.w  #FIX_COLUMNS*FIX_ROWS-1,d1
+.fix:   move.w  d0,2(a0)                        ; 22 cycles a write: more than the 12 needed [W-069]
+        dbra    d1,.fix
+        kick
+        rts
+
+clear_colours:
         move.b  d0,REG_PALBANK1
         bsr     zero_regs
         lea     PALETTE_RAM+PALETTE_WORDS*2,a0
@@ -310,13 +328,6 @@ clear_picture:
         movem.l d0-d4/a1-a3,-(a0)               ; 16 colours a store, from the top down: the backdrop is the first
         endr
         dbra    d5,.colours
-        kick
-        bsr     lsp_1st
-        move.w  #FIX_MAP,(a0)
-        moveq   #' ',d0
-        move.w  #FIX_COLUMNS*FIX_ROWS-1,d1
-.fix:   move.w  d0,2(a0)                        ; 22 cycles a write: more than the 12 needed [W-069]
-        dbra    d1,.fix
         kick
         rts
 

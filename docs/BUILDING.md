@@ -19,7 +19,7 @@ The files are written in `build/`:
 **The same sources give the same bytes.** From the source of a release, the SHA-256 of each file is the one in [`rom/SHA256SUMS`](../rom/SHA256SUMS): that is how
 you can check that the ROM offered here is made from this code. (`build/` also gets a test cartridge of ours, under the name `puzzledp`.)
 
-The archives of a release are made by `python tools/package.py 0.3`, into `rom/`: they come out the same each time too.
+The archives of a release are made by `python tools/package.py 0.3.1`, into `rom/`: they come out the same each time too.
 
 ## What is where
 
@@ -39,12 +39,12 @@ python -B -m unittest discover -s tests
 ```
 
 Without an emulator, the tests of the assemblers, of the tables and of the files run; the others are skipped and say why. With MAME 0.289, set
-`NEO_OPEN_BIOS_MAME` to the full path of its program: our test cartridges then run on the ROM too. It takes about 40 minutes, and shows no window.
+`NEO_OPEN_BIOS_MAME` to the full path of its program: our test cartridges then run on the ROM too. It takes about half an hour, and shows no window.
 
-| For version 0.3, on 26 December 2026 | Tests | Passed | Failed | Skipped |
+| For version 0.3.1, on 27 December 2026 | Tests | Passed | Failed | Skipped |
 |---|---:|---:|---:|---:|
-| Without an emulator | 555 | 172 | 0 | 383 |
-| With MAME 0.289 | 564 | 531 | 0 | 33 |
+| Without an emulator | 573 | 174 | 0 | 399 |
+| With MAME 0.289 | 582 | 547 | 0 | 35 |
 
 The tests on real games do not run here, and say so. They need recordings of what games see on an original system ROM, which we do not publish.
 

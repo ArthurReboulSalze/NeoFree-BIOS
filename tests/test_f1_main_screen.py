@@ -28,7 +28,7 @@ NOTHING_ELSE = ['Start the game', 'Region and mode', 'Hardware tests', 'Restart 
 WITH_SETTINGS = NOTHING_ELSE[:2] + ['Game settings'] + NOTHING_ELSE[2:]
 #: The picture of the main screen with the game of tests/cart/f_menu.s at frame 120. A wanted change of the look changes it: look at the
 #: picture, then write the new value.
-MAIN_PICTURE = '6f9952b9f79ef155'
+MAIN_PICTURE = 'e2869eb17e95fe8d'
 
 
 def screen(name: str, frames: int, cart: tuple[str, ...] | None = None, inputs: str = ENTER, game: str = CART, **options):
