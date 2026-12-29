@@ -106,7 +106,9 @@ def compare_run(reference: dict, ours: dict, names: dict, tolerance: int, label:
 def check_same_restart(reference: dict, start: dict, label: str) -> list[str]:
     """A game restarts the machine by itself on both sides or on none (spec/v3/20 §4): before the start, ours is held to its own rule, which would let a restart of ours alone pass."""
     if (reference.get('reset') is None) == (start['reset'] is None):
-        return []
+        if (reference.get('return0') is None) == (start.get('return0') is None):
+            return []
+        return [f'{label}request 0 returns before the first entry of request 2 ' + ('with the reference only' if start.get('return0') is None else f'with ours only, at {start["return0"]}') + ' (spec/v3/20 §4)']
     return [f'{label}the machine restarts before the first entry of request 2 ' + ('with the reference only' if start['reset'] is None else f'with ours only, at {start["reset"]}') + ' (spec/v3/20 §4)']
 
 

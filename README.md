@@ -13,11 +13,11 @@ video chip needs exactly this table.
 Crossed Swords and 2020 Super Baseball, look for them there and leave your play when they are missing. And the mark that says a memory card is
 formatted, so that a card can be read by both. [More about them](docs/HOW_IT_WAS_MADE.md#two-short-marks).
 
-**[Download NeoFree BIOS](../../releases/latest)**: the compiled ROM, ready to use. The versions and what changed in each are in [Releases](../../releases).
+**[Download NeoFree BIOS](../../releases/latest)**: the compiled ROM, ready to use. The versions since 0.3.1, and what changed in each, are in [Releases](../../releases).
 
-**Status: version 0.3.1, early.** Tested in MAME 0.289 only, never on a real board or a real console.
+**Status: version 0.3.2, early.** Tested in MAME 0.289, and in Geolith with our own test cartridges only; never on a real board or a real console.
 
-**New in 0.3.1:** in Arcade mode, 26 games restart the machine by themselves the first time they start. The opening was then seen twice; now it is seen once.
+**New in 0.3.2:** one zip for MAME and Geolith, for the arcade board and for the home console; and Geolith's home console, which stopped with the versions before, now starts.
 
 ## Compatibility
 
@@ -36,10 +36,10 @@ method and its limits are in [Compatibility](docs/COMPATIBILITY.md).
 
 | Automatic tests | |
 |---|---:|
-| Passed | 934 |
+| Passed | 939 |
 | Failed | 0 |
 | Skipped | 108 |
-| **Total** | **1,042** |
+| **Total** | **1,047** |
 
 Nearly all the skipped tests compare the same games in a second way, and are run on request. This is our whole suite. Its tests on real games need
 recordings that we do not publish, so there are fewer to run here: see [Building it yourself](docs/BUILDING.md#the-tests).
@@ -62,7 +62,7 @@ To open the menu, hold **Start and Up** of player 1 while the machine starts, or
 
 ## Use it in MAME
 
-1. Download `neofree-bios-0.3.1.zip` from the [latest release](../../releases/latest). Do not unpack it.
+1. Download `neofree-bios-0.3.2.zip` from the [latest release](../../releases/latest). Do not unpack it.
 2. Put it in a new folder, for example `neofree`, and rename it `neogeo.zip`. Do not overwrite your own `neogeo.zip`.
 3. Start a game with that folder first in the search path:
 
@@ -87,7 +87,7 @@ See [Building it yourself](docs/BUILDING.md).
 
 - Real boards, real consoles, flash cartridges and FPGA are untested.
 - Eight games refuse Home mode on an arcade board; they play in Arcade mode.
-- On a home console (tried in MAME only) the games start and save on the memory card, but there is no opening and no menu.
+- On a home console (tried in MAME, and in Geolith with our test cartridges) the games start and save on the memory card, but there is no opening and no menu.
 - The menu opens only while the machine starts, not during a game.
 - No free play, memory card manager or cheats yet.
 

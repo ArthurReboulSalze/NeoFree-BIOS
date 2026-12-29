@@ -103,7 +103,8 @@ def main() -> int:
             (out / 'slot.neo').write_bytes(bytes(2048))         # the emulator's own card only says « a card is there »
             env['HARNESS_BIG_CARD'] = str(card)
         command += ['-memcard', str(out / 'slot.neo' if card.stat().st_size > 2048 else card)]
-    (out / 'system.txt').unlink(missing_ok=True)
+    for name in ('system.txt', 'peek.txt', 'harness.log'):       # what says that the run was good must be this run's
+        (out / name).unlink(missing_ok=True)
     flags = (0x08000000 | 0x00004000) if os.name == 'nt' else 0   # no console window, below normal priority
     for again in (True, True, False) if args.console else (False,):         # the home console that lost the cartridge's first word (Q-070): twice more at most, then the run goes on as it is
         (out / 'lost.txt').unlink(missing_ok=True)

@@ -13,7 +13,7 @@
         include "hw.inc"
 
 MENU_VERSION    macro                   ; the version the menu shows: the number of the ROM's public release (spec/features/02)
-        dc.b    'v0.3.1'
+        dc.b    'v0.3.2'
         endm
 VERSION_SIZE    equ 6                   ; its letters: both screens place it by its last one
 

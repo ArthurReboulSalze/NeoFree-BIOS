@@ -4,14 +4,19 @@
 
 ; ---------------------------------------------------------------------------
 ; find_kind - once in init, the work RAM just cleared, before anything else looks at backup RAM (spec v5/80 §1 and §2): OUR_KIND. Bit 7 of REG_STATUS_B at 1
-; is an arcade board, and nothing more is asked. At 0, a memory that answers is an arcade board whose program holds Home; without one it is a console.
-; It answers when our mark is there, and nothing is written then; or when two words written come back, read after both writes. (Where nothing answers, a
-; read gives what is left on the bus, the word last fetched: so the two words are not in the instructions that read.)
+; is an arcade board, and nothing more is asked. At 0, an arcade board whose program holds Home has its coin inputs, 1 when nobody puts a coin in, and a
+; memory that answers; a console lacks one or the other. The coin inputs come first (spec-v5.41: a console's memory may answer): with one of the two at 0 the
+; memory is not touched. It answers when our mark is there, and nothing is written then; or when two words written come back, read after both writes. (Where
+; nothing answers, a read gives what is left on the bus, the word last fetched: so the two words are not in the instructions that read.)
 ;   uses: d0-d4, a0-a1
 ; ---------------------------------------------------------------------------
 find_kind:
         btst    #STATUS_B_ARCADE,REG_STATUS_B
         bne     .done                           ; (KIND_ARCADE: the cell is zero)
+        move.b  REG_STATUS_A,d0                 ; once, as a byte: the other half of the word is REG_SOUND
+        not.b   d0
+        and.b   #STATUS_A_COINS_3_4,d0
+        bne     .console
         bsr     bram_marked
         beq     .held
         lea     BRAM_OURS,a0

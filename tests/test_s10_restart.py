@@ -15,7 +15,7 @@ from test_s7_services import CART, commands, users, z80_events
 from test_s10_coins import GAME, SHORT
 from test_s10_kinds import ARCADE, CONSOLE, HELD, Board
 
-from compare_signatures import AFTER_RESTART, FIRST_BOOT, LATER_BOOT, check_same_restart, check_short_start
+from compare_signatures import AFTER_RESTART, FIRST_BOOT, LATER_BOOT, check_same_restart, check_short_start, compare
 
 RESTARTS = '+WATCHDOG_TEST'
 OPENING = (0, 292)                               # MENU_BOOT's D3.b and D1 at an ordinary boot: the frames up to F - 6, less those counted since init
@@ -248,6 +248,23 @@ class TheComparison(unittest.TestCase):
         for theirs, ours in ((None, None), (340, 308), (None, 308), (340, None)):
             with self.subTest(theirs=theirs, ours=ours):
                 self.assertEqual(not check_same_restart({'reset': theirs}, {'reset': ours}, ''), (theirs is None) == (ours is None))
+
+    def test_the_whole_comparison_asks_it(self):
+        """Two signatures equal but for a restart, or for a request 0 that returns, on one side: `compare` says it, on the boot concerned."""
+        plain, restarted = {'entry': 302, 'request0': 300, 'reset': None, 'return0': 300}, {'entry': 320, 'request0': 300, 'reset': 308, 'return0': None}
+        again = {'entry': 322, 'request0': 300, 'reset': 308, 'return0': 320}        # a second request 0, which returns
+        later = {'entry': 300, 'request0': None, 'reset': None, 'return0': None}
+
+        def signature(first: dict, second: dict) -> dict:
+            boot = {'slots': [], 'cells': {}, 'nonblank_fix_tiles': 0}
+            return {**boot, 'from_start': True, 'cell_names': {}, 'start': first, 'second_boot': {**boot, 'start': second}}
+
+        for theirs, ours, says in (((plain, later), (plain, later), None), ((restarted, later), (restarted, later), None),
+                                   ((plain, later), (restarted, later), 'the machine restarts'), ((restarted, later), (plain, later), 'the machine restarts'),
+                                   ((plain, later), (plain, restarted), 'second boot: the machine restarts'), ((restarted, later), (again, later), 'request 0 returns')):
+            with self.subTest(theirs=theirs, ours=ours):
+                problems = compare(signature(*theirs), signature(*ours), 6)
+                self.assertEqual([line[:len(says or '')] for line in problems], [says] if says else [], problems)
 
 
 if __name__ == '__main__':

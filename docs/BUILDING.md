@@ -11,15 +11,15 @@ The files are written in `build/`:
 
 | File | What it is |
 |---|---|
-| `build/mame/neogeo/` | the four files of the release: `sp-s2.sp1`, `sfix.sfix`, `sm1.sm1`, `000-lo.lo` |
+| `build/mame/neogeo/` | the four files the release is made from: `sp-s2.sp1`, `sfix.sfix`, `sm1.sm1`, `000-lo.lo` |
 | `build/mame/irrmaze/`, `build/mame/aes/` | the same system ROM under the names of the [two special cases](INSTALLING.md#two-special-cases) |
 | `build/sp-s2.bin` | the system ROM in the byte order of the 68000 |
 | `build/SHA256SUMS` | the SHA-256 of each file |
 
-**The same sources give the same bytes.** From the source of a release, the SHA-256 of each file is the one in [`rom/SHA256SUMS`](../rom/SHA256SUMS): that is how
+**The same sources give the same bytes.** From the source of a release, the SHA-256 of each of these four files is the one in [`rom/SHA256SUMS`](../rom/SHA256SUMS): that is how
 you can check that the ROM offered here is made from this code. (`build/` also gets a test cartridge of ours, under the name `puzzledp`.)
 
-The archives of a release are made by `python tools/package.py 0.3.1`, into `rom/`: they come out the same each time too.
+The archive of a release is made by `python tools/package.py 0.3.2`, into `rom/`: it comes out the same each time too.
 
 ## What is where
 
@@ -39,12 +39,12 @@ python -B -m unittest discover -s tests
 ```
 
 Without an emulator, the tests of the assemblers, of the tables and of the files run; the others are skipped and say why. With MAME 0.289, set
-`NEO_OPEN_BIOS_MAME` to the full path of its program: our test cartridges then run on the ROM too. It takes about half an hour, and shows no window.
+`NEO_OPEN_BIOS_MAME` to the full path of its program: our test cartridges then run on the ROM too. It takes between half an hour and three quarters of an hour, and shows no window.
 
-| For version 0.3.1, on 27 December 2026 | Tests | Passed | Failed | Skipped |
+| For version 0.3.2, on 29 December 2026 | Tests | Passed | Failed | Skipped |
 |---|---:|---:|---:|---:|
-| Without an emulator | 573 | 174 | 0 | 399 |
-| With MAME 0.289 | 582 | 547 | 0 | 35 |
+| Without an emulator | 578 | 175 | 0 | 403 |
+| With MAME 0.289 | 587 | 552 | 0 | 35 |
 
 The tests on real games do not run here, and say so. They need recordings of what games see on an original system ROM, which we do not publish.
 

@@ -1,6 +1,6 @@
 # Compatibility
 
-135 games were tried in MAME 0.289, on NeoFree BIOS and on the original system ROM. The Arcade mode results are those of this version, on 27 December 2026.
+135 games were tried in MAME 0.289, on NeoFree BIOS and on the original system ROM. The Arcade mode results are those of this version, on 29 December 2026.
 
 ## Arcade mode
 
@@ -21,7 +21,7 @@
 
 - **Crossed Swords and 2020 Super Baseball** play since version 0.3. Before it, Crossed Swords did not start a play in Arcade mode; 2020 Super Baseball stopped at a pitch, or
   left the match when a pitch hit the batter. **Baseball Stars 2** stopped at a pitch too.
-- **The Irritating Maze**: its trackball works since version 0.3. In MAME it needs [one more file](INSTALLING.md#two-special-cases).
+- **The Irritating Maze**: its trackball works since version 0.3. In MAME it needs [a second copy of the zip](INSTALLING.md#two-special-cases).
 - **26 games restart the machine by themselves in Arcade mode, the first time only.** They write their settings, then restart; they do it with the original system ROM too.
   Since version 0.3.1 the opening is seen once: after the restart the game comes at once.
 - **The memory card**: 75 games asked for it in their first two minutes. Six were followed all the way, saving and finding their save again, on ours and on the original.

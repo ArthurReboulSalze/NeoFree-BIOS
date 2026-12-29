@@ -1,8 +1,9 @@
 """The three kinds of machine and the mark (spec v5/80): an arcade board, an arcade board whose program holds Home, a home console.
 
-* T-80-1 to T-80-3 on our own test cartridge, T-80-4 on games (skipped without NEO_OPEN_BIOS_ROMS), T-80-5 on the image and on a running machine.
+* T-80-1 to T-80-3 and T-80-6 on our own test cartridge, T-80-4 on games (skipped without NEO_OPEN_BIOS_ROMS), T-80-5 on the image and on a running machine.
 * T-20-7 (spec v3/20, spec-v5.38): the four letters of $D00010 at the first entry of every boot, on the kinds that have backup RAM.
-* A kind is what the reads of the emulated arcade board are forced to (§6): bit 7 of REG_STATUS_B alone, or with it the two words our ROM asks backup RAM for.
+* A kind is what the reads of the emulated arcade board are forced to (§6): bit 7 of REG_STATUS_B alone, or with it the two words our ROM asks backup RAM for,
+  or the two coin inputs it asks first (T-80-6).
 Skipped when NEO_OPEN_BIOS_MAME is not set, but for the image. MIT licence, see ../LICENSE."""
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ from f_util import ENTER
 from s2_util import MAME, NO_MAME, ROOT, built, built_cart_variant, read_png, run_harness, symbol
 from test_contract_core import roms_with_test_menu
 from test_s6_panel import ROMS, system_only, why_skip
-from test_s7_services import CART, peek_at
+from test_s7_services import CART, peek_at, users
 from test_s10_blocks import SIZES, pattern
 from test_s10_coins import EUROPE, GAME, PLAYER_START, SHORT, SLOTS, USER, in_region
 from test_s10_home import CHOOSE_HOME, home
@@ -25,7 +26,7 @@ from swap16 import swap16
 ARCADE, HELD, CONSOLE = 0, 1, 2
 #: --force-read for each kind (spec v5/80 §6)
 FORCE = {ARCADE: '', HELD: '380000:80:00', CONSOLE: '380000:80:00,D02400:FF:00,D02402:FF:00'}
-MARK = bytes.fromhex('4E65 6F46 7265 6500 0002 0001')           # §5: at $600 of the image
+MARK = bytes.fromhex('4E65 6F46 7265 6500 0003 0001')           # §5: at $600 of the image
 MENU_BLOCK = 0xF000                              # the menu's part of backup RAM, from $D00000 on
 DRAWS = range(0xF010, 0xF020)                    # what the opening writes there at every boot (spec/features/06 §5)
 ASKED = bytes.fromhex('A55A 5AA5')
@@ -39,11 +40,11 @@ class Board:
         case.addCleanup(shutil.rmtree, self.out, True)
         self.used = False
 
-    def boot(self, kind: int, game: str, roms, frames: int, *, extra: tuple[str, ...] = (), **options) -> dict:
+    def boot(self, kind: int, game: str, roms, frames: int, *, extra: tuple[str, ...] = (), force: str = '', **options) -> dict:
         for name in ('entries.txt', 'writemap.txt', 'readmap.txt', 'peekat.txt', 'returns.txt', 'z80.txt'):
             (self.out / name).unlink(missing_ok=True)
-        force = ('--force-read', FORCE[kind]) if FORCE[kind] else ()
-        result = run_harness(self.out, game, frames, roms=roms, keep_home=self.used, extra=(*force, *extra), **options)
+        forced = ('--force-read', force or FORCE[kind]) if force or FORCE[kind] else ()
+        result = run_harness(self.out, game, frames, roms=roms, keep_home=self.used, extra=(*forced, *extra), **options)
         self.used = True
         return result
 
@@ -117,6 +118,75 @@ class TheKind(unittest.TestCase):
             with self.subTest(silent):
                 peek = run_harness(Board(self).out, CART, 310, roms=in_region(EUROPE, GAME), peek=f'{symbol("OUR_KIND"):X}:1', extra=('--force-read', f'{FORCE[HELD]},{silent}'))['peek']
                 self.assertEqual(peek[symbol('OUR_KIND')][0], CONSOLE)
+
+
+@unittest.skipUnless(MAME, NO_MAME)
+class TheCoinInputs(unittest.TestCase):
+    """T-80-6, §2 step 0: with bit 7 at 0, coin 3 and coin 4 of $320001 are asked before the memory; here a memory that answers."""
+    maxDiff = None
+    COUNT = ('--regs-at', '320000', '--log-from', '0')      # a line for each read of $320000 or $320001 (this cartridge reads neither)
+    ASKED = ('--read-map', '300000:3FFFFF,D00000:D0FFFF', '--write-map', '300000:3FFFFF,D00000:D0FFFF', *COUNT)
+
+    @staticmethod
+    def reads(board: Board) -> list[int]:
+        """The frame of each read of $320000 or $320001 in a run made with COUNT; init is in frame 0."""
+        return [int(line[0]) for line in board.lines() if line[1:3] == ['REGS', '320000']]
+
+    def look(self, board: Board, inputs: int, variant: str = SHORT, frames: int = 60) -> tuple[int, int, list, set, set]:
+        """(our cell, $10FD82, the entries, what our ROM read and wrote of the registers and of backup RAM); `inputs`: the bits of $320001 held at 0."""
+        cell = symbol('OUR_KIND')
+        result = board.boot(HELD, CART, in_region(EUROPE, variant), frames, force=FORCE[HELD] + (f',320001:{inputs:02X}:00' if inputs else ''),
+                            peek=f'{cell:X}:1,10FD82:1', watch='000122', extra=self.ASKED)
+        maps = []
+        for name in ('readmap.txt', 'writemap.txt'):
+            spans = [line[1].split('-') for line in board.lines(name) if line[0] == 'r']
+            maps.append({address for first, last in spans for address in range(int(first, 16), int(last, 16) + 1)})
+        return result['peek'][cell][0], result['peek'][0x10FD82][0], users(result), *maps
+
+    def test_a_console_at_once(self):
+        console = users(Board(self).boot(CONSOLE, CART, in_region(EUROPE, SHORT), 60, watch='000122'))
+        self.assertEqual([request for _, request in console], [0, 2])
+        for inputs in (0x08, 0x10, 0x18):
+            for machine in ('fresh', 'used'):
+                with self.subTest(inputs=hex(inputs), machine=machine):
+                    board = Board(self)
+                    if machine == 'used':
+                        board.boot(ARCADE, CART, in_region(EUROPE, SHORT), 310)
+                        saved = board.saved()
+                        self.assertEqual(saved[0x2400:0x2407], b'NeoFree', 'the control: our mark is there')
+                    kind, mode, entries, read, written = self.look(board, inputs)
+                    self.assertEqual((kind, mode, entries), (CONSOLE, 0, console))
+                    self.assertIn(0x320001, read)
+                    self.assertNotIn(0x320000, read, 'as a byte')
+                    self.assertEqual(self.reads(board), [0], 'once, in init')
+                    self.assertEqual([f'{a:X}' for a in sorted(read | written) if a >= 0xD00000], [])
+                    self.assertEqual(written & {0x3A001D, 0x3A000B}, set())
+                    if machine == 'used':
+                        self.assertEqual(board.saved(), saved)
+
+    def test_the_other_bits_say_nothing(self):
+        for inputs in (0x01, 0x02, 0x04, 0x20, 0x40, 0x80, 0xE7):
+            with self.subTest(inputs=hex(inputs)):
+                board = Board(self)
+                kind, mode, entries, read, written = self.look(board, inputs, frames=306)
+                self.assertEqual((kind, mode, entries), (HELD, 0, [(300, 0), (302, 2)]))
+                self.assertLessEqual({0x3A001D, 0x3A000B}, written)
+                self.assertEqual(self.reads(board).count(0), 1, 'once in init')
+
+    def test_asked_again_when_the_game_starts_the_machine_again(self):
+        board = Board(self)
+        kind, _, entries, read, written = self.look(board, 0x18, SHORT + '+JUMP_INIT_TEST', 120)
+        self.assertEqual((kind, [request for _, request in entries]), (CONSOLE, [0, 2, 0, 2]))
+        self.assertEqual({a for a in read | written if a >= 0xD00000}, set())
+        self.assertEqual(len(self.reads(board)), 2, 'once in each init')
+
+    def test_not_asked_on_an_arcade_board(self):
+        """Kind 0: neither bit says anything, a coin 3 and a coin 4 held at the power-on; and init does not look."""
+        cell, board = symbol('OUR_KIND'), Board(self)
+        result = board.boot(ARCADE, CART, in_region(EUROPE, SHORT), 306, force='320001:18:00', peek=f'{cell:X}:1', watch='000122', extra=self.COUNT)
+        self.assertEqual((result['peek'][cell][0], users(result)), (ARCADE, [(300, 0), (302, 2)]))
+        self.assertTrue(self.reads(board), 'the control: the coins are read later')
+        self.assertNotIn(0, self.reads(board))
 
 
 @unittest.skipUnless(MAME, NO_MAME)
@@ -254,7 +324,7 @@ class TheMark(unittest.TestCase):
         image = (built() / 'sp-s2.bin').read_bytes()
         self.assertEqual(image[0x600:0x60C], MARK)
         self.assertEqual(swap16((built() / 'mame/neogeo/sp-s2.sp1').read_bytes())[0x600:0x60C], MARK)
-        self.assertEqual((built() / 'mame/neogeo/sp-s2.sp1').read_bytes()[0x600:0x60C], bytes.fromhex('654E 466F 6572 0065 0200 0100'))
+        self.assertEqual((built() / 'mame/neogeo/sp-s2.sp1').read_bytes()[0x600:0x60C], bytes.fromhex('654E 466F 6572 0065 0300 0100'))
         self.assertEqual(int.from_bytes(image[0x60A:0x60C], 'big') & 0xFFFE, 0, 'the bits without a meaning')
         text = image[0x60C:image.index(0, 0x60C)].decode('ascii')
         self.assertRegex(text, r'^NeoFree BIOS \S.* MIT$')

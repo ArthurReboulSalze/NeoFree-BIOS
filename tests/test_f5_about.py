@@ -13,7 +13,7 @@ from s2_util import MAME, NO_MAME
 PLATE = 6                                       # the palette of the chosen line (src/menu/colours.s)
 OPEN = 'up a'                                   # the last line of the main screen
 #: The picture of the screen on a fresh machine. A wanted change of the look changes it: look at the picture, then write the new value.
-PICTURE = '21928f61d4297d88'
+PICTURE = '2983bd98e66a8ae5'
 
 
 @unittest.skipUnless(MAME, NO_MAME)

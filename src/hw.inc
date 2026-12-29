@@ -3,7 +3,7 @@
 ; MIT licence, see ../LICENSE.
 
 ; ------------------------------------------- what a program reads of us ----
-ROM_VERSION     equ 2               ; the mark at $C00600 (spec v5/80 §5): one more in each ROM delivered
+ROM_VERSION     equ 3               ; the mark at $C00600 (spec v5/80 §5): one more in each ROM delivered
 ROM_SUPPORTS    equ 1               ; bit 0: the program that runs the ROM may hold Home; the others 0 until a page gives them a meaning
 
 ; ---------------------------------------------------------------- memory ----
@@ -20,6 +20,7 @@ REG_P2CNT       equ $340000         ; the same for player 2 [W-002, W-013]
 REG_DIPSW       equ $300001         ; write: kicks the watchdog [W-002, W-011]
 REG_SOUND       equ $320000         ; write: a command to the Z80; read: its last reply [W-002, W-024]
 REG_STATUS_A    equ $320001         ; read, active low: bit 0 = coin 1, bit 1 = coin 2, bit 2 = the service button [W-002, spec v5/60 §2]
+STATUS_A_COINS_3_4 equ %11000   ; bits 3 and 4 = coin 3 and coin 4: 1 on an arcade board; asked in init only (find_kind, spec v5/80 §2)
 REG_STATUS_B    equ $380000         ; read, active low: bit 0 = start 1, bit 1 = select 1, bit 2 = start 2, bit 3 = select 2
 STATUS_B_NO_CARD equ %110000        ; bits 4 and 5: both 0 when a memory card is in the slot
 STATUS_B_PROTECTED equ 6            ; 1: that card is write-protected

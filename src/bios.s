@@ -70,7 +70,7 @@ rom_mark:
         dc.b    'NeoFree',0
         dc.w    ROM_VERSION
         dc.w    ROM_SUPPORTS
-        dc.b    'NeoFree BIOS 2 MIT',0          ; for a reader: the same version; no program reads it
+        dc.b    'NeoFree BIOS 3 MIT',0          ; for a reader: the same version; no program reads it
         even
 
 ; ---------------------------------------------------------------------------
