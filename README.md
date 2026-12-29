@@ -13,6 +13,8 @@ video chip needs exactly this table.
 Crossed Swords and 2020 Super Baseball, look for them there and leave your play when they are missing. And the mark that says a memory card is
 formatted, so that a card can be read by both. [More about them](docs/HOW_IT_WAS_MADE.md#two-short-marks).
 
+**[Download NeoFree BIOS](../../releases/latest)**: the compiled ROM, ready to use. The versions and what changed in each are in [Releases](../../releases).
+
 **Status: version 0.3.1, early.** Tested in MAME 0.289 only, never on a real board or a real console.
 
 **New in 0.3.1:** in Arcade mode, 26 games restart the machine by themselves the first time they start. The opening was then seen twice; now it is seen once.
@@ -60,9 +62,9 @@ To open the menu, hold **Start and Up** of player 1 while the machine starts, or
 
 ## Use it in MAME
 
-1. Copy [`rom/neofree-bios-0.3.1.zip`](rom/neofree-bios-0.3.1.zip) into a new folder, for example `neofree`, and rename it `neogeo.zip`. Do not
-   overwrite your own `neogeo.zip`.
-2. Start a game with that folder first in the search path:
+1. Download `neofree-bios-0.3.1.zip` from the [latest release](../../releases/latest). Do not unpack it.
+2. Put it in a new folder, for example `neofree`, and rename it `neogeo.zip`. Do not overwrite your own `neogeo.zip`.
+3. Start a game with that folder first in the search path:
 
 ```
 mame mslug -rompath "neofree;roms" -bios euro
