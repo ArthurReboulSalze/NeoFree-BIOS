@@ -1,41 +1,63 @@
-<p align="center"><img src="docs/logo/neofree-bios.svg" alt="NeoFree BIOS" width="360"></p>
+<p align="center"><a href="../../releases/latest"><img src="docs/pictures/opening.gif" alt="The opening of NeoFree BIOS: the sun rises and becomes the O of NEO" width="640"></a></p>
 
-# NeoFree BIOS
+<h1 align="center">NeoFree BIOS</h1>
 
-A free system ROM (BIOS) for Neo Geo MVS arcade boards, written from scratch. It replaces the original one: it starts the cartridge, handles
-coins and credits, saves scores and settings, and has its own menu.
+<p align="center"><b>A free system ROM (BIOS) for Neo Geo MVS arcade boards, written from scratch.</b><br>
+Open source, under the MIT licence: use it, change it, share it, commercially too.</p>
 
-It contains no code, font, table or picture from another system ROM, and it is under the [MIT licence](LICENSE): anyone can use it, change it
-and share it, commercially too. One file of the set, `000-lo.lo`, is made by a program of ours, but its bytes are those of a chip of the board: the
-video chip needs exactly this table.
+<p align="center"><a href="../../releases/latest"><img src="docs/pictures/download.svg" alt="Download NeoFree BIOS" width="270"></a></p>
 
-**Two short marks in it are there because the original has them.** The four letters `BACK`, at one place of the board's saved memory: two games,
-Crossed Swords and 2020 Super Baseball, look for them there and leave your play when they are missing. And the mark that says a memory card is
-formatted, so that a card can be read by both. [More about them](docs/HOW_IT_WAS_MADE.md#two-short-marks).
+<p align="center"><a href="docs/INSTALLING.md">Installing</a> · <a href="docs/COMPATIBILITY.md">Compatibility</a> · <a href="docs/MENU.md">The menu</a> · <a href="docs/BUILDING.md">Building</a> · <a href="docs/HOW_IT_WAS_MADE.md">How it was made</a> · <a href="../../issues/new?template=report-a-game.yml">Report a game</a></p>
 
-**[Download NeoFree BIOS](../../releases/latest)**: the compiled ROM, ready to use. The versions since 0.3.1, and what changed in each, are in [Releases](../../releases).
+<p align="center"><a href="docs/COMPATIBILITY.md"><img src="docs/pictures/results.svg" alt="135 of 135 games play in Arcade mode: 68 behave the same as with the original system ROM, 67 play with the same calls at the same moments. 939 automatic tests pass, none fails. 134 of 134 games start on MAME's home console." width="860"></a></p>
 
-**Status: version 0.3.2, early.** Tested in MAME 0.289, and in Geolith with our own test cartridges only; never on a real board or a real console.
+It replaces the original system ROM: it starts the cartridge, handles coins and credits, saves scores and settings, and has its own menu.
+It contains no code, font, table or picture from another system ROM; the bytes of one chip of the board and two short marks are
+[explained below](#how-it-was-made).
 
-**New in 0.3.2:** one zip for MAME and Geolith, for the arcade board and for the home console; and Geolith's home console, which stopped with the versions before, now starts.
+**Version 0.3.2, early.** One zip for MAME and Geolith, for the arcade board and for the home console. Tested in MAME 0.289, and in Geolith with
+our own test cartridges only; never on a real board or a real console. [What changed](../../releases).
+
+## What it does
+
+| Feature | What you get |
+|:---|:---|
+| **Arcade mode** | coins and credits, as on the board |
+| **Home mode** | no coin: press Start |
+| **Region** | Japan, USA or Europe |
+| **Game settings** | changed from the menu, and saved |
+| **Memory card** | games save on it and find their save again, in both modes |
+| **Test screens** | controls, sound, colours, picture |
+| **After power-off** | high scores and settings are kept |
+
+| Main menu | Region and mode |
+|:---:|:---:|
+| ![Main menu](docs/pictures/main.png) | ![Region and mode](docs/pictures/region.png) |
+| **Game settings** | **Input test** |
+| ![Game settings](docs/pictures/settings.png) | ![Input test](docs/pictures/inputs.png) |
+
+To open the menu, hold **Start and Up** of player 1 while the machine starts, or press the cabinet's test switch. The opening above lasts about five
+seconds, and comes in several colours and tunes.
 
 ## Compatibility
 
-135 games were tried in MAME, on NeoFree BIOS and on the original system ROM, and what each one does was compared.
+| Where | Games | |
+|:---|:---:|:---|
+| **Arcade mode** | **135 of 135** | play |
+| **Home mode, arcade board** | **127 of 135** | play; the eight others refuse an arcade board by themselves |
+| **Home console, in MAME** | **134 of 134** | start |
 
-| Result in Arcade mode | Games |
-|---|---:|
-| Same behaviour as with the original | 68 |
-| Plays, but not identical to the original | 67 |
+In Arcade mode, each game was compared with the original system ROM over its start, its demo and the beginning of a play. 68 behave the same.
+The 67 others make the same calls at the same moments, but they read tables that are our own: a fight or a ball may take another course.
 
-**All 135 games play in Arcade mode**, as far as they were played. The comparison covers the start, the demo and the beginning of a play. Then each
-game was played twice more on both, by a program that presses buttons, for less than two minutes. **No game was played to its end.** The full list, the
-method and its limits are in [Compatibility](docs/COMPATIBILITY.md).
+Each game was then played for less than two minutes at a time, by a program that presses buttons: **none was played to its end.** The full list and
+the method are in [Compatibility](docs/COMPATIBILITY.md).
 
-## Tests
+<details>
+<summary><b>The automatic tests in detail</b></summary>
 
 | Automatic tests | |
-|---|---:|
+|:---|---:|
 | Passed | 939 |
 | Failed | 0 |
 | Skipped | 108 |
@@ -44,21 +66,7 @@ method and its limits are in [Compatibility](docs/COMPATIBILITY.md).
 Nearly all the skipped tests compare the same games in a second way, and are run on request. This is our whole suite. Its tests on real games need
 recordings that we do not publish, so there are fewer to run here: see [Building it yourself](docs/BUILDING.md#the-tests).
 
-## Features
-
-- Arcade mode (coins and credits) and Home mode (no coin, press Start)
-- Region: Japan, USA or Europe
-- Settings of each game, changed from the menu and saved
-- Memory card: games save on it and find their save again, in both modes
-- Test screens: controls, sound, colours, picture
-- High scores and settings kept after power-off
-- An opening of about five seconds, with several colours and tunes
-
-| | |
-|---|---|
-| ![Main menu](docs/pictures/main.png) | ![Input test](docs/pictures/inputs.png) |
-
-To open the menu, hold **Start and Up** of player 1 while the machine starts, or press the cabinet's test switch. See [The menu](docs/MENU.md).
+</details>
 
 ## Use it in MAME
 
@@ -98,6 +106,12 @@ See [Building it yourself](docs/BUILDING.md).
 It is a clean-room work. One side runs the games in an emulator, with an original system ROM and with ours, notes what a game can see, and writes a
 specification. The other side writes the code from that specification and from public hardware pages; it never sees the original. The specification,
 the code and the reviews were written by AI agents (Claude). See [How it was made](docs/HOW_IT_WAS_MADE.md).
+
+One file of the set, `000-lo.lo`, is made by a program of ours, but its bytes are those of a chip of the board: the video chip needs exactly this table.
+
+**Two short marks in it are there because the original has them.** The four letters `BACK`, at one place of the board's saved memory: two games,
+Crossed Swords and 2020 Super Baseball, look for them there and leave your play when they are missing. And the mark that says a memory card is
+formatted, so that a card can be read by both. [More about them](docs/HOW_IT_WAS_MADE.md#two-short-marks).
 
 ---
 

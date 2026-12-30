@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" role="img" aria-labelledby="t">
+  <title id="t">135 of 135 games play in Arcade mode; 939 automatic tests pass, none fails; 134 of 134 games start on MAME's home console</title>
+  <rect x="1" y="1" width="858" height="248" rx="14" fill="#080816" stroke="#1E4FA0" stroke-width="2"/>
+  <g font-family="Segoe UI,Helvetica Neue,Helvetica,Arial,sans-serif">
+  <text x="36" y="76" font-size="46" font-weight="700" fill="#FFFFFF">135<tspan font-size="26" fill="#2C8AFF"> / 135</tspan></text>
+  <text x="36" y="104" font-size="15" font-weight="600" fill="#C9D6EA">games play in Arcade mode</text>
+  <text x="36" y="124" font-size="13" fill="#8296B5">tried in MAME 0.289</text>
+  <text x="326" y="76" font-size="46" font-weight="700" fill="#FFFFFF">939</text>
+  <text x="326" y="104" font-size="15" font-weight="600" fill="#C9D6EA">automatic tests pass</text>
+  <text x="326" y="124" font-size="13" fill="#8296B5">0 failed</text>
+  <text x="596" y="76" font-size="46" font-weight="700" fill="#FFFFFF">134<tspan font-size="26" fill="#2C8AFF"> / 134</tspan></text>
+  <text x="596" y="104" font-size="15" font-weight="600" fill="#C9D6EA">start on the home console</text>
+  <text x="596" y="124" font-size="13" fill="#8296B5">in MAME, Home mode</text>
+  <path d="M296 44V124M566 44V124" stroke="#1B2C4F" stroke-width="2"/>
+  <text x="36" y="164" font-size="13" font-weight="600" fill="#C9D6EA">Arcade mode, next to the original system ROM</text>
+  <rect x="36" y="176" width="395" height="16" rx="4" fill="#2C8AFF"/>
+  <rect x="435" y="176" width="389" height="16" rx="4" fill="#0E4FE1"/>
+  <text x="36" y="217" font-size="13" fill="#8296B5"><tspan font-weight="700" fill="#FFFFFF">68</tspan> behave the same</text>
+  <text x="435" y="217" font-size="13" fill="#8296B5"><tspan font-weight="700" fill="#FFFFFF">67</tspan> play, with the same calls at the same moments</text>
+  </g>
+</svg>
